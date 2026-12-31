@@ -171,7 +171,8 @@ export default function About() {
             </Link>{" "}
             shows up to 50 recent alerts from one Fink feed. They can all come
             from the same moment of observing, so don’t read the number as a
-            count of discoveries.
+            count of discoveries. <strong>Rank by change</strong> orders only
+            that sample, and a large change isn’t a sign of a discovery.
           </li>
           <li>
             <strong>The map covers small circles.</strong> The{" "}

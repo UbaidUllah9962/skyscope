@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import {
   groupAlerts,
+  mostCommonBand,
   normalizeAlerts,
   normalizeTags,
   parseQuery,
@@ -154,18 +155,48 @@ test("filters and sorts within the returned objects, unknown values last", () =>
 });
 test("local choices are kept in the URL beside the feed query", () => {
   const params = new URLSearchParams("tag=in_tns&n=10&page=3");
-  const next = serializeView(params, { band: "g", sort: "high", page: 1 });
-  expect(next).toBe("tag=in_tns&n=10&page=2&band=g&sort=high");
+  const next = serializeView(params, {
+    band: "g",
+    sort: "high",
+    rank: "r",
+    gap: "latest",
+    page: 1,
+  });
+  expect(next).toBe(
+    "tag=in_tns&n=10&page=2&band=g&sort=high&rank=r&gap=latest",
+  );
   expect(parseView(new URLSearchParams(next))).toEqual({
     band: "g",
     sort: "high",
+    rank: "r",
+    gap: "latest",
     page: 1,
   });
   expect(
     serializeView(new URLSearchParams(next), {
       band: null,
       sort: "latest",
+      rank: null,
+      gap: "latest",
       page: 0,
     }),
   ).toBe("tag=in_tns&n=10");
+});
+
+test("a ranking starts with the filter most objects were last seen in", () => {
+  const { alerts } = normalizeAlerts([
+    alert("1", "1", 1, { "r:band": "r" }),
+    alert("2", "2", 1, { "r:band": "z" }),
+    alert("3", "3", 1, { "r:band": "z" }),
+  ]);
+  expect(mostCommonBand(groupAlerts(alerts))).toBe("z");
+});
+
+test("a ranking compares with an earlier night unless the URL says otherwise", () => {
+  const gap = (query: string) => parseView(new URLSearchParams(query)).gap;
+  expect(gap("rank=i")).toBe("night");
+  expect(gap("rank=i&gap=nonsense")).toBe("night");
+  expect(gap("rank=i&gap=latest")).toBe("latest");
+  const view = parseView(new URLSearchParams("rank=i"));
+  expect(serializeView(new URLSearchParams(), view)).toBe("rank=i");
 });

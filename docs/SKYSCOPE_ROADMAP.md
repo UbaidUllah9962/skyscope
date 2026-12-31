@@ -74,7 +74,7 @@ Build `src/app/discover/page.tsx`, `DiscoveryFilters.tsx`, `DiscoveryResults.tsx
 5. **Group and sort.** Deduplicate repeated alert IDs, group by object ID and sort by latest matching MJD descending, breaking ties by string ID. Show the latest matching filter, signed difference flux in nJy, uncertainty, matching alert count and coordinates when present. Sort and paginate locally. Label local filters “Within these results”.
 6. **Open a result.** Provide **View light curve**, **Locate on map** and **View on Fink**. Fetch the object's available history through the sources endpoint when opened. Tag matches alone may omit most of its history. Keep the query and page in the URL so Back restores the list.
 
-**Optional ranking.** On explicit request, load a small bounded set of full histories in one batch. Group by object and filter. For the selected filter, rank by the absolute difference of its latest two distinct-time readings. Show the signed change, elapsed days and error values. Exclude insufficient pairs and show the number excluded. Never rank mixed filters together or describe this as a discovery probability.
+**Optional ranking.** On explicit request, load a small bounded set of full histories in one batch. Group by object and filter. For the selected filter, rank by the absolute difference of its latest two distinct-time readings. Show the signed change, elapsed days and error values. Exclude insufficient pairs and show the number excluded. Never rank mixed filters together or describe this as a discovery probability. *Built. In a live sample 143 of 172 latest pairs were less than an hour apart, so the default compares with an earlier night and the latest two readings are a choice.*
 
 | Condition | What the visitor sees |
 | --- | --- |
@@ -227,7 +227,7 @@ A database, user accounts, a paid AI service and a local mirror of survey imager
 ### Suggested pull requests
 
 - [x] **PR 1** — Parameterized loader, lossless IDs, cache isolation, navigation, object search and dynamic page. Preserve the root example.
-- [x] **PR 2** — Discovery feed, grouped results, filters, source links, URL restoration and failure states. *Coordinate search and **Locate on map** arrived with PR 3. The optional ranking is not built.*
+- [x] **PR 2** — Discovery feed, grouped results, filters, source links, URL restoration and failure states. *Coordinate search and **Locate on map** arrived with PR 3. The optional ranking was added after PR 5.*
 - [x] **PR 3** — Sky viewer, coordinate validation, on-demand region query, accessible list and map fallback.
 - [x] **PR 4** — Shared A/B links, image panels and FITS access. Enable overlays only after alignment checks. *No overlays. Images from different dates are not aligned.*
 - [x] **PR 5** — Statistics, worked regression, time selection and CSV/JSON exports. Ship optional period analysis separately after scientific validation. *Also includes the shared filter panels and outlier review. Period search and forced photometry are not built.*

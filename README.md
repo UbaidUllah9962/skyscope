@@ -35,6 +35,15 @@ Open **Discover** to browse objects with recent alerts. Choose a Fink feed, up t
 50 alerts and optional first and last days. Filtering, sorting and paging work
 within the returned objects without a new request, and the page URL keeps them.
 
+**Rank by change** orders the listed objects by how much each one changed in one
+filter. It loads their full histories in one request, only when you press it.
+Switching filters doesn't send another. By default it compares each object's
+latest reading with its last one from an earlier night, at least half a day
+before. Choose **Reading before** to compare the latest two instead. These are
+often less than an hour apart, so they can mostly show measurement noise.
+Objects without two such readings are counted and left out. A large
+change isn't a sign of a discovery.
+
 Open **Sky map** to search a circle of up to 600 arcseconds by right ascension
 and declination, in decimal degrees. Discover results and single objects can also
 be located there. Moving the map never sends a request. **Search this area** does.
@@ -112,7 +121,10 @@ on screen with its original retrieval time and a notice that the data is older.
 
 Discover uses Fink's tags endpoint. Fink treats its stop date as exclusive, so
 the server asks for the day after the chosen last day. A limited result is a
-sample, not a count of discoveries.
+sample, not a count of discoveries. A ranking asks the sources endpoint for up to
+50 objects at once, which took about 7 seconds and 3 MB when tested. That
+response may be up to 16 MB. The server keeps only the readings it compares, for
+15 minutes.
 
 The map uses Fink's conesearch endpoint, which returns the latest alert of each
 object in the circle. Results are reused for 5 minutes. Fink doesn't apply its own

@@ -204,6 +204,7 @@ p.scope {
   display: flex;
   align-items: center;
   gap: 10px;
+  white-space: nowrap;
 }
 .found th[scope="row"] {
   font-weight: 560;

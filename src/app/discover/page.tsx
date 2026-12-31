@@ -5,7 +5,8 @@ import DiscoveryFilters from "@/components/DiscoveryFilters";
 import DiscoveryResults, { DiscoveryHead } from "@/components/DiscoveryResults";
 import Notice from "@/components/Notice";
 import { parseQuery, type FeedQuery } from "@/lib/discovery";
-import { loadFeed, loadTags } from "@/lib/feeds";
+import { loadFeed, loadHistories, loadTags } from "@/lib/feeds";
+import { wantsRanking } from "@/lib/ranking";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Discover",
@@ -33,7 +34,7 @@ async function Filters({ query }: { query: FeedQuery }) {
   );
 }
 
-async function Feed({ query }: { query: FeedQuery }) {
+async function Feed({ query, rank }: { query: FeedQuery; rank: boolean }) {
   const feeds = await loadTags();
   if (!("error" in feeds) && !feeds.tags.some((t) => t.name === query.tag))
     return (
@@ -71,7 +72,10 @@ async function Feed({ query }: { query: FeedQuery }) {
         showExample
       />
     );
-  return <DiscoveryResults query={query} {...data} />;
+  const ranking = rank
+    ? await loadHistories(data.objects.map((o) => o.objectId))
+    : undefined;
+  return <DiscoveryResults query={query} {...data} ranking={ranking} />;
 }
 
 function Loading() {
@@ -90,7 +94,8 @@ function Loading() {
 }
 
 export default async function Page({ searchParams }: Props) {
-  const { query, problem } = parseQuery(await searchParams);
+  const params = await searchParams;
+  const { query, problem } = parseQuery(params);
   const key = JSON.stringify(query);
   return (
     <main id="main" className="wrap discover">
@@ -117,7 +122,7 @@ export default async function Page({ searchParams }: Props) {
         <Notice section empty message={problem} clearHref="/discover" />
       ) : (
         <Suspense key={key} fallback={<Loading />}>
-          <Feed query={query} />
+          <Feed query={query} rank={wantsRanking(params)} />
         </Suspense>
       )}
     </main>

@@ -1,4 +1,4 @@
-import { compare, type Observation } from "./compare";
+import { compare, type Observation, type Point } from "./compare";
 
 // Raise this when a formula changes, so an exported file says which one it used.
 export const calculationVersion = 1;
@@ -17,7 +17,7 @@ export const everything: Range = { from: null, to: null };
 const valid = (error: number | null): error is number =>
   error !== null && Number.isFinite(error) && error > 0;
 
-export function comparePair(a: Observation, b: Observation) {
+export function comparePair(a: Point, b: Point) {
   const { days, change } = compare(a, b);
   const error =
     valid(a.errorNjy) && valid(b.errorNjy)

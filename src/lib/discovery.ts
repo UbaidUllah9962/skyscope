@@ -1,6 +1,7 @@
 import { finite } from "./archive";
 import { bands, type Band } from "./compare";
 import { parseObjectId } from "./object-id";
+import { gaps, type Gap } from "./ranking";
 
 export type Position = { raDeg: number; decDeg: number };
 export type Alert = {
@@ -184,6 +185,9 @@ export const sorts = ["latest", "high", "low"] as const;
 export type View = {
   band: Band | null;
   sort: (typeof sorts)[number];
+  // The filter to rank changes in, and which earlier reading to compare with.
+  rank: Band | null;
+  gap: Gap;
   page: number;
 };
 export function parseView(params: { get(name: string): string | null }): View {
@@ -191,12 +195,14 @@ export function parseView(params: { get(name: string): string | null }): View {
   return {
     band: bands.find((b) => b === params.get("band")) ?? null,
     sort: sorts.find((s) => s === params.get("sort")) ?? "latest",
+    rank: bands.find((b) => b === params.get("rank")) ?? null,
+    gap: gaps.find((g) => g === params.get("gap")) ?? "night",
     page: /^[1-9]\d{0,3}$/.test(page) ? Number(page) - 1 : 0,
   };
 }
 export function serializeView(
   current: URLSearchParams,
-  { band, sort, page }: View,
+  { band, sort, rank, gap, page }: View,
 ) {
   const params = new URLSearchParams(current);
   const set = (name: string, value: string | null) =>
@@ -204,7 +210,15 @@ export function serializeView(
   set("page", page ? String(page + 1) : null);
   set("band", band);
   set("sort", sort === "latest" ? null : sort);
+  set("rank", rank);
+  set("gap", rank && gap !== "night" ? gap : null);
   return params.toString();
+}
+// A starting point for a ranking, before any history is loaded.
+export function mostCommonBand(objects: FoundObject[]): Band {
+  const count = (band: Band) =>
+    objects.filter((o) => o.latest.band === band).length;
+  return bands.reduce((best, b) => (count(b) > count(best) ? b : best));
 }
 export function viewObjects(
   objects: FoundObject[],

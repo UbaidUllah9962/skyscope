@@ -11,6 +11,7 @@ const pages = {
   [object + "?view=images"]: ".cutout",
   [object + "?view=analysis"]: ".lanes svg",
   "/discover?n=10": "tbody tr",
+  "/discover?n=10&rank=i": ".ranking tbody tr",
   "/map?ra=8.986275&dec=-42.709834&radiusArcsec=60": "tbody tr",
   "/about": "h2",
   "/objects/12": ".notice",

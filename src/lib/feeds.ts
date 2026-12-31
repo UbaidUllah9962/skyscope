@@ -6,6 +6,7 @@ import {
   normalizeTags,
   requestBody,
 } from "./discovery";
+import { historyBody, readHistories } from "./ranking";
 import { readRegion, regionBody } from "./sky";
 
 export const loadFeed = createArchive({
@@ -21,6 +22,17 @@ export const loadFeed = createArchive({
     };
   },
   ttl: process.env.NODE_ENV === "production" ? 300000 : 0,
+  provider: fink,
+});
+// The full histories of up to 50 listed objects, loaded only for a ranking.
+export const loadHistories = createArchive({
+  path: "/sources",
+  body: historyBody,
+  read: readHistories,
+  ttl: process.env.NODE_ENV === "production" ? 900000 : 0,
+  limit: 20,
+  // Fifty well-observed objects can pass the usual 8 MB.
+  maxBytes: 16_000_000,
   provider: fink,
 });
 export const loadRegion = createArchive({
