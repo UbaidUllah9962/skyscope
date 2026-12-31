@@ -6,10 +6,11 @@ SkyScope is an open-source astronomy platform for exploring real telescope obser
 
 ## What changed in the sky?
 
-Explore [Rubin object 313761043604045880](https://lsst.fink-portal.org/313761043604045880)
-in one telescope filter at a time. A Next.js App Router server component fetches
-the observations. The chart and table share one validated set of points.
-The header is an original illustration.
+Open any Rubin object by its ID and explore it in one telescope filter at a time.
+The home page shows [object 313761043604045880](https://lsst.fink-portal.org/313761043604045880)
+as an example. A Next.js App Router server component fetches the observations.
+The chart and table share one validated set of points. The header is an original
+illustration.
 
 ![The brightness chart and comparison](docs/explorer.png)
 
@@ -29,6 +30,15 @@ Open http://localhost:3000. For a production server use `npm run build` and
 Fonts and header artwork are served locally.
 
 ## Explore
+
+Open **Discover** to browse objects with recent alerts. Choose a Fink feed, up to
+50 alerts and optional first and last days. Filtering, sorting and paging work
+within the returned objects without a new request, and the page URL keeps them.
+
+Paste an object ID into the search box, or go to `/objects/<object ID>`. The page
+URL records the filter and the two chosen observations, so copying it shares the
+comparison. If a shared observation is no longer returned, the page says which
+one is missing and offers the latest pair.
 
 Pick a filter, then tap two points or use the table's A and B buttons. A is always
 the earlier observation. For the chart, Tab to a point and use the left and right
@@ -64,22 +74,29 @@ should occur. Check at 360 px and at 200% zoom.
 
 [Vera C. Rubin Observatory](https://rubinobservatory.org/explore/how-rubin-works/alerts)
 alerts via [Fink](https://doc.lsst.fink-broker.org/services/api/diaobjectid/).
-The server posts one fixed string ID and four fixed fields to the sources
-endpoint. It validates finite numbers and known filters before sorting by time.
-A successful response is reused for 15 minutes per production process.
-Concurrent loads share a request. HTTP 429 pauses requests in that process
-for the provided retry interval, or one minute if none is supplied. Other
-failures pause requests for 30 seconds. If a refresh fails, the last good result
-stays on screen with its original retrieval time and a notice that the data is
-older.
+The server checks that the ID is a positive 64-bit integer, then posts it as a
+string with five fixed fields to the sources endpoint. Fink returns source IDs as
+bare numbers, so they are read from the original digits to avoid rounding. The
+server validates finite numbers and known filters before sorting by time.
+A successful response is reused for 15 minutes per production process, for up
+to 50 recently opened objects. Discover results are reused for 5 minutes and the
+list of feeds for an hour. Concurrent identical loads share a request, and a
+response over 8 MB is rejected. HTTP 429 pauses all requests in that process for
+the provided retry interval, or one minute if none is supplied. Other failures
+pause that request for 30 seconds. If a refresh fails, the last good result stays
+on screen with its original retrieval time and a notice that the data is older.
+
+Discover uses Fink's tags endpoint. Fink treats its stop date as exclusive, so
+the server asks for the day after the chosen last day. A limited result is a
+sample, not a count of discoveries.
 Development requests have no persistent success cache. The app does not poll.
 
-This prototype is for one object. For a multi-instance public service use a
-shared cache and rate limits at the hosting layer. Check the provider's
-current data and image reuse terms before redistribution. The MIT license
-applies to this project's code. Observations and third-party dependencies
-retain their own terms. See [CONTRIBUTING.md](CONTRIBUTING.md).
+For a multi-instance public service use a shared cache and rate limits at the
+hosting layer. Check the provider's current data and image reuse terms before
+redistribution. The MIT license applies to this project's code. Observations and
+third-party dependencies retain their own terms. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 To run the optional live browser checks, start the production server on port
 3000 and run `npm run smoke` in another terminal. Set `CHROMIUM_PATH` if
-Chromium is installed somewhere other than `/usr/bin/chromium`.
+Chromium is installed somewhere other than `/usr/bin/chromium`, and `BASE_URL` if
+the server is not at `http://localhost:3000`.

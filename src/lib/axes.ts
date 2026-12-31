@@ -24,7 +24,7 @@ export function axes(rows: Observation[], bars: boolean, compact: boolean) {
   const y = [low - padding, high + padding];
   const yticks: number[] = [];
   for (let k = Math.ceil(y[0] / dy); k <= Math.floor(y[1] / dy); k++)
-    yticks.push(k * dy);
+    yticks.push(k * dy + 0); // Adding 0 turns -0 into 0.
   const first = rows[0].day,
     last = rows[rows.length - 1].day;
   const x = last === first ? [first - 0.5, last + 0.5] : [0, last * 1.035];

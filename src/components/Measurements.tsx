@@ -11,7 +11,7 @@ import {
 const size = 25;
 type Props = {
   rows: Observation[];
-  pair: Pair;
+  pair: Pair | null;
   pick: (row: Observation, slot: Slot) => void;
   page: number;
   setPage: (n: number) => void;
@@ -85,9 +85,9 @@ export default function Measurements({
               <tr
                 key={row.id}
                 className={
-                  row.id === pair.A.id
+                  row.id === pair?.A.id
                     ? "selected-A"
-                    : row.id === pair.B?.id
+                    : row.id === pair?.B?.id
                       ? "selected-B"
                       : ""
                 }
@@ -109,9 +109,9 @@ export default function Measurements({
                     <button
                       className={"choose " + slot}
                       key={slot}
-                      aria-pressed={pair[slot]?.id === row.id}
+                      aria-pressed={pair?.[slot]?.id === row.id}
                       aria-label={"Select day " + day(row.day) + " as " + slot}
-                      disabled={!pair.B}
+                      disabled={rows.length < 2}
                       onClick={() => pick(row, slot)}
                     >
                       {slot}
@@ -125,8 +125,12 @@ export default function Measurements({
       </div>
       <div className="table-bottom">
         <div className="selected-summary">
-          <span className="A">A</span> Day {day(pair.A.day)}
-          {pair.B && (
+          {pair && (
+            <>
+              <span className="A">A</span> Day {day(pair.A.day)}
+            </>
+          )}
+          {pair?.B && (
             <>
               <span className="B">B</span> Day {day(pair.B.day)}
             </>

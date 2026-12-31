@@ -54,12 +54,12 @@ Paths in this guide are relative to the repository root. New paths, route names,
 
 ### First implementation tasks
 
-- [ ] Add `src/components/SiteNav.tsx`, `ObjectSearch.tsx` and `ObjectPage.tsx`. Reuse the server component from both page routes. Only expose destinations when they work.
-- [ ] Create `src/app/objects/[objectId]/page.tsx`. Await the route parameters, validate the entire trimmed ID as decimal digits within the supported provider range and keep it as a string. Reject malformed input before any request.
-- [ ] Replace the fixed source URL with a function of the validated ID. Keep `loadExample()` as a small wrapper around `loadObject(exampleId)`. Reset client state on object changes using the object ID as the React key.
-- [ ] Add `src/lib/explorer-state.ts` to parse and serialize `view`, `band`, `a` and `b`. Use source IDs for A and B. Resolve selections against the returned rows for the same object and band. Keep tab switches local to the loaded dataset.
-- [ ] If a shared selection has expired, explain which observation is unavailable and offer **Use latest pair**. Never silently show another pair as the requested one. Before stable IDs are available, share only the object and filter.
-- [ ] On filter change, reset to the latest pair for that band, clear the old selection parameters and return to page one. Preserve the global day-zero origin. Avoid server requests for chart clicks, error bars and pagination.
+- [x] Add `src/components/SiteNav.tsx`, `ObjectSearch.tsx` and `ObjectPage.tsx`. Reuse the server component from both page routes. Only expose destinations when they work.
+- [x] Create `src/app/objects/[objectId]/page.tsx`. Await the route parameters, validate the entire trimmed ID as decimal digits within the supported provider range and keep it as a string. Reject malformed input before any request.
+- [x] Replace the fixed source URL with a function of the validated ID. Keep `loadExample()` as a small wrapper around `loadObject(exampleId)`. Reset client state on object changes using the object ID as the React key.
+- [ ] Add `src/lib/explorer-state.ts` to parse and serialize `view`, `band`, `a` and `b`. Use source IDs for A and B. Resolve selections against the returned rows for the same object and band. Keep tab switches local to the loaded dataset. *`band`, `a` and `b` are done. Add `view` with the first extra tab.*
+- [x] If a shared selection has expired, explain which observation is unavailable and offer **Use latest pair**. Never silently show another pair as the requested one. Before stable IDs are available, share only the object and filter.
+- [x] On filter change, reset to the latest pair for that band, clear the old selection parameters and return to page one. Preserve the global day-zero origin. Avoid server requests for chart clicks, error bars and pagination.
 
 **Acceptance check.** Paste the example ID into search and compare the dynamic page with the original. Open a second supported ID and go back. Confirm the title, source link, table, selection and cached data all belong to the current object. Invalid input must leave a clear way to correct it.
 
@@ -226,8 +226,8 @@ A database, user accounts, a paid AI service and a local mirror of survey imager
 
 ### Suggested pull requests
 
-- [ ] **PR 1** — Parameterized loader, lossless IDs, cache isolation, navigation, object search and dynamic page. Preserve the root example.
-- [ ] **PR 2** — Discovery feed, grouped results, filters, source links, URL restoration and failure states.
+- [x] **PR 1** — Parameterized loader, lossless IDs, cache isolation, navigation, object search and dynamic page. Preserve the root example.
+- [x] **PR 2** — Discovery feed, grouped results, filters, source links, URL restoration and failure states. *Coordinate search and **Locate on map** wait for PR 3. The optional ranking is not built.*
 - [ ] **PR 3** — Sky viewer, coordinate validation, on-demand region query, accessible list and map fallback.
 - [ ] **PR 4** — Shared A/B links, image panels and FITS access. Enable overlays only after alignment checks.
 - [ ] **PR 5** — Statistics, worked regression, time selection and CSV/JSON exports. Ship optional period analysis separately after scientific validation.

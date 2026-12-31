@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { createLoader, exampleId, normalize } from "./fink";
+import { parseRows } from "./archive";
+import { createLoader, normalize } from "./fink";
+import { exampleId } from "./object-id";
 import {
   compare,
   groupPoints,
@@ -106,12 +108,14 @@ test.each(["{}", "[{}]", "not json"])(
   "invalid data %s is not an empty result",
   async (body) => {
     http.mockResolvedValue(new Response(body));
-    expect(await createLoader()()).toMatchObject({ error: "invalid" });
+    expect(await createLoader()(exampleId)).toMatchObject({ error: "invalid" });
   },
 );
 test("timeout", async () => {
   http.mockRejectedValue(new DOMException("Timeout", "TimeoutError"));
-  expect(await createLoader()()).toMatchObject({ error: "unavailable" });
+  expect(await createLoader()(exampleId)).toMatchObject({
+    error: "unavailable",
+  });
 });
 test("503 errors are not cached as an empty result", async () => {
   vi.useFakeTimers();
@@ -120,9 +124,9 @@ test("503 errors are not cached as an empty result", async () => {
   http
     .mockResolvedValueOnce(new Response(null, { status: 503 }))
     .mockResolvedValueOnce(Response.json([]));
-  expect(await load()).toMatchObject({ error: "unavailable" });
+  expect(await load(exampleId)).toMatchObject({ error: "unavailable" });
   vi.setSystemTime(30000);
-  expect(await load()).toMatchObject({ points: [] });
+  expect(await load(exampleId)).toMatchObject({ points: [] });
   expect(http).toHaveBeenCalledTimes(2);
 });
 test.each(["42", new Date(42000).toUTCString()])(
@@ -136,12 +140,15 @@ test.each(["42", new Date(42000).toUTCString()])(
         new Response(null, { status: 429, headers: { "Retry-After": value } }),
       )
       .mockResolvedValueOnce(Response.json([]));
-    expect(await load()).toEqual({ error: "unavailable", retryAt: 42000 });
+    expect(await load(exampleId)).toEqual({
+      error: "unavailable",
+      retryAt: 42000,
+    });
     vi.setSystemTime(41000);
-    await load();
+    await load(exampleId);
     expect(http).toHaveBeenCalledTimes(1);
     vi.setSystemTime(42000);
-    expect(await load()).toMatchObject({ points: [] });
+    expect(await load(exampleId)).toMatchObject({ points: [] });
   },
 );
 test("coalesces the fixed server query and preserves the retrieval timestamp for 15 minutes", async () => {
@@ -149,18 +156,18 @@ test("coalesces the fixed server query and preserves the retrieval timestamp for
   vi.setSystemTime(1000);
   const load = createLoader();
   http.mockImplementation(() => Promise.resolve(Response.json([row(1, 2)])));
-  const [a, b] = await Promise.all([load(), load()]);
+  const [a, b] = await Promise.all([load(exampleId), load(exampleId)]);
   expect(a).toEqual(b);
   expect(JSON.parse(http.mock.calls[0][1].body)).toEqual({
     diaObjectId: exampleId,
-    columns: "r:midpointMjdTai,r:band,r:psfFlux,r:psfFluxErr",
+    columns: "r:diaSourceId,r:midpointMjdTai,r:band,r:psfFlux,r:psfFluxErr",
     "output-format": "json",
   });
   vi.setSystemTime(900000);
-  expect(await load()).toEqual(a);
+  expect(await load(exampleId)).toEqual(a);
   expect(http).toHaveBeenCalledTimes(1);
   vi.setSystemTime(901000);
-  expect(await load()).not.toEqual(a);
+  expect(await load(exampleId)).not.toEqual(a);
   expect(http).toHaveBeenCalledTimes(2);
 });
 const failures: [string, string, () => Promise<Response>][] = [
@@ -189,12 +196,12 @@ test.each(failures)(
     http
       .mockImplementationOnce(fail)
       .mockResolvedValueOnce(Response.json([row(1, 2)]));
-    expect(await load()).toEqual({ error, retryAt: 30000 });
+    expect(await load(exampleId)).toEqual({ error, retryAt: 30000 });
     vi.setSystemTime(29999);
-    expect(await load()).toEqual({ error, retryAt: 30000 });
+    expect(await load(exampleId)).toEqual({ error, retryAt: 30000 });
     expect(http).toHaveBeenCalledTimes(1);
     vi.setSystemTime(30000);
-    expect(await load()).toMatchObject({ points: [{ deltaNjy: 2 }] });
+    expect(await load(exampleId)).toMatchObject({ points: [{ deltaNjy: 2 }] });
   },
 );
 test.each(failures)(
@@ -207,15 +214,15 @@ test.each(failures)(
       .mockResolvedValueOnce(Response.json([row(1, 2)]))
       .mockImplementationOnce(fail)
       .mockResolvedValueOnce(Response.json([row(1, 3)]));
-    const good = await load();
+    const good = await load(exampleId);
     expect(good).not.toHaveProperty("stale");
     vi.setSystemTime(900000);
-    expect(await load()).toEqual({ ...good, stale: true });
+    expect(await load(exampleId)).toEqual({ ...good, stale: true });
     vi.setSystemTime(929999);
-    expect(await load()).toEqual({ ...good, stale: true });
+    expect(await load(exampleId)).toEqual({ ...good, stale: true });
     expect(http).toHaveBeenCalledTimes(2);
     vi.setSystemTime(930000);
-    const fresh = await load();
+    const fresh = await load(exampleId);
     expect(fresh).toMatchObject({
       points: [{ deltaNjy: 3 }],
       fetchedAt: new Date(930000).toISOString(),
@@ -232,10 +239,104 @@ test("keeps the last good result for the whole Retry-After interval", async () =
     .mockResolvedValueOnce(
       new Response(null, { status: 429, headers: { "Retry-After": "120" } }),
     );
-  const good = await load();
+  const good = await load(exampleId);
   vi.setSystemTime(900000);
-  expect(await load()).toEqual({ ...good, stale: true });
+  expect(await load(exampleId)).toEqual({ ...good, stale: true });
   vi.setSystemTime(1019999);
-  expect(await load()).toEqual({ ...good, stale: true });
+  expect(await load(exampleId)).toEqual({ ...good, stale: true });
   expect(http).toHaveBeenCalledTimes(2);
+});
+const rawRow = (id: string, t = 1) =>
+  `{"r:diaSourceId":${id},"r:midpointMjdTai":${t},"r:band":"i","r:psfFlux":2,"r:psfFluxErr":1}`;
+test("keeps adjacent long source IDs exact when Fink sends bare numbers", () => {
+  const { points } = normalize(
+    parseRows(
+      `[${rawRow("171413872243638287")},${rawRow("171413872243638288", 2)}]`,
+    ),
+  );
+  expect(points.map((p) => p.sourceId)).toEqual([
+    "171413872243638287",
+    "171413872243638288",
+  ]);
+  expect(points[0].mjdTai).toBe(1);
+});
+test("accepts quoted source IDs and keeps rows whose ID is unusable", () => {
+  const { points, skipped } = normalize(
+    parseRows(
+      `[${rawRow('"171413872243638287"')},${rawRow("null", 2)},${rawRow("1.5e17", 3)}]`,
+    ),
+  );
+  expect(points.map((p) => p.sourceId)).toEqual([
+    "171413872243638287",
+    null,
+    null,
+  ]);
+  expect(skipped).toBe(0);
+});
+test("never trusts a source ID that was already parsed as a number", () => {
+  const { points } = normalize([{ ...row(1, 2), "r:diaSourceId": 123 }]);
+  expect(points[0].sourceId).toBeNull();
+});
+
+const other = "313761043604045881";
+const requestedId = (call: unknown[]) =>
+  JSON.parse((call[1] as RequestInit).body as string).diaObjectId;
+test("keeps two objects apart when their responses arrive in reverse order", async () => {
+  const replies = new Map<string, (r: Response) => void>();
+  http.mockImplementation(
+    (...call: unknown[]) =>
+      new Promise((resolve) => replies.set(requestedId(call), resolve)),
+  );
+  const load = createLoader();
+  const first = load(exampleId),
+    second = load(other);
+  replies.get(other)!(Response.json([row(1, 22)]));
+  replies.get(exampleId)!(Response.json([row(1, 11)]));
+  expect(await first).toMatchObject({
+    objectId: exampleId,
+    points: [{ deltaNjy: 11 }],
+  });
+  expect(await second).toMatchObject({
+    objectId: other,
+    points: [{ deltaNjy: 22 }],
+  });
+  expect(await load(exampleId)).toMatchObject({ points: [{ deltaNjy: 11 }] });
+  expect(http).toHaveBeenCalledTimes(2);
+});
+test("a failure for one object does not pause another", async () => {
+  const load = createLoader();
+  http
+    .mockResolvedValueOnce(new Response("not json"))
+    .mockResolvedValueOnce(Response.json([row(1, 2)]));
+  expect(await load(exampleId)).toMatchObject({ error: "invalid" });
+  expect(await load(other)).toMatchObject({ objectId: other });
+});
+test("HTTP 429 pauses every object but keeps saved results readable", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(0);
+  const load = createLoader();
+  http
+    .mockResolvedValueOnce(Response.json([row(1, 2)]))
+    .mockResolvedValueOnce(
+      new Response(null, { status: 429, headers: { "Retry-After": "120" } }),
+    );
+  const good = await load(exampleId);
+  vi.setSystemTime(900000);
+  expect(await load(other)).toEqual({ error: "unavailable", retryAt: 1020000 });
+  expect(await load(exampleId)).toEqual({ ...good, stale: true });
+  expect(await load("5")).toEqual({ error: "unavailable", retryAt: 1020000 });
+  expect(http).toHaveBeenCalledTimes(2);
+});
+test("drops the least recently used object when the cache is full", async () => {
+  http.mockImplementation(() => Promise.resolve(Response.json([row(1, 2)])));
+  const load = createLoader(900000, 2);
+  await load("1");
+  await load("2");
+  await load("1");
+  await load("3");
+  expect(http).toHaveBeenCalledTimes(3);
+  await load("1");
+  expect(http).toHaveBeenCalledTimes(3);
+  await load("2");
+  expect(http).toHaveBeenCalledTimes(4);
 });

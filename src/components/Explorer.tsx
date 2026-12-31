@@ -1,32 +1,35 @@
 "use client";
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   ArrowDownRight,
   ArrowUpRight,
   ArrowLeftRight,
   ChartScatter,
-  History,
   Info,
   Lightbulb,
   RotateCcw,
 } from "lucide-react";
 import {
   groupPoints,
-  mostObserved,
   latest,
+  order,
   select,
   compare,
   day,
   time,
   flux,
   uncertainty,
+  type Band,
   type Observation,
   type Point,
   type Slot,
   type Pair,
 } from "@/lib/compare";
+import { parseState, resolveState, serializeState } from "@/lib/explorer-state";
 import LightCurve from "./LightCurve";
 import Measurements from "./Measurements";
+import StaleNotice, { utc } from "./StaleNotice";
 
 function Reading({ slot, row }: { slot: Slot; row: Observation }) {
   return (
@@ -123,6 +126,38 @@ function Summary({ pair, reset }: { pair: Pair; reset: () => void }) {
   );
 }
 
+function MissingPair({
+  problem,
+  canPick,
+  reset,
+}: {
+  problem: string | null;
+  canPick: boolean;
+  reset: () => void;
+}) {
+  return (
+    <section className="card comparison" aria-labelledby="compare">
+      <h2 id="compare">
+        <ArrowLeftRight />
+        Comparison
+      </h2>
+      <div className="missing" role="status">
+        <strong>We can’t show the shared comparison.</strong>
+        <p>{problem}</p>
+        {canPick && (
+          <p>
+            You can also choose any measurement to compare it with the latest
+            one.
+          </p>
+        )}
+      </div>
+      <button className="action" onClick={reset}>
+        Use latest pair
+      </button>
+    </section>
+  );
+}
+
 function Help() {
   const [open, setOpen] = useState(false);
   return (
@@ -150,7 +185,6 @@ function Help() {
 }
 
 type Props = {
-  objectId: string;
   source: string;
   points: Point[];
   skipped: number;
@@ -164,11 +198,12 @@ export default function Explorer({
   fetchedAt,
   stale = false,
 }: Props) {
-  const retrieved = fetchedAt.slice(0, 19).replace("T", " ") + " UTC";
   const groups = useMemo(() => groupPoints(points), [points]);
-  const [band, setBand] = useState(() => mostObserved(groups).band);
+  const search = useSearchParams();
+  const [{ band, pair, problem }, setView] = useState(() =>
+    resolveState(groups, parseState(search)),
+  );
   const rows = groups.find((g) => g.band === band)!.rows;
-  const [pair, setPair] = useState(() => latest(rows));
   const [bars, setBars] = useState(false);
   const [page, setPage] = useState(0);
   const [next, setNext] = useState<Slot>("A");
@@ -179,15 +214,40 @@ export default function Explorer({
     const timer = setTimeout(() => setWarning(""), 4000);
     return () => clearTimeout(timer);
   }, [warning]);
-  function reset(list: Observation[]) {
-    setPair(latest(list));
+  // The URL records the selection for sharing without asking the server again.
+  const written = useRef(search.toString());
+  function share(band: Band, pair?: Pair) {
+    written.current = serializeState(band, pair);
+    window.history.replaceState(null, "", "?" + written.current);
+  }
+  function show(view: ReturnType<typeof resolveState>) {
+    setView(view);
     setNext("A");
     setPage(0);
     setWarning("");
     setRevision((n) => n + 1);
   }
+  function reset(band: Band, list: Observation[]) {
+    show({ band, pair: latest(list), problem: null });
+    share(band);
+  }
+  // Follow links that change only the query, such as SkyScope on the example.
+  useEffect(() => {
+    const query = new URLSearchParams(window.location.search);
+    if (query.toString() === written.current) return;
+    written.current = query.toString();
+    show(resolveState(groups, parseState(query)));
+  }, [search, groups]);
   function pick(row: Observation, slot?: Slot) {
-    if (!pair.B) return;
+    if (rows.length < 2) return;
+    if (!pair) {
+      const partner = rows.at(-1) === row ? rows.at(-2)! : rows.at(-1)!;
+      const started = order(row, partner);
+      setView({ band, pair: started, problem: null });
+      setNext(started.A === row ? "B" : "A");
+      share(band, started);
+      return;
+    }
     const target = slot ?? next;
     const updated = select(pair, target, row);
     if (!updated || (!slot && row.id === pair[target]?.id)) {
@@ -195,21 +255,14 @@ export default function Explorer({
       if (!slot) setNext(row.id === pair.A.id ? "B" : "A");
       return;
     }
-    setPair(updated);
+    setView({ band, pair: updated, problem: null });
+    share(band, updated);
     setNext(updated.A.id === row.id ? "B" : "A");
     setWarning("");
   }
   return (
-    <main className="wrap">
-      {stale && (
-        <p role="status" className="stale">
-          <History size={18} />
-          <span>
-            <strong>Showing older data.</strong> We couldn’t refresh the
-            measurements from Fink. These were retrieved {retrieved}.
-          </span>
-        </p>
-      )}
+    <main id="main" className="wrap">
+      {stale && <StaleNotice subject="measurements" fetchedAt={fetchedAt} />}
       {skipped > 0 && (
         <p role="status">
           {skipped} unusable {skipped === 1 ? "row was" : "rows were"} skipped.
@@ -245,10 +298,7 @@ export default function Explorer({
                   g.band + " filter, " + g.rows.length + " measurements"
                 }
                 onClick={() => {
-                  if (g.band !== band) {
-                    setBand(g.band);
-                    reset(g.rows);
-                  }
+                  if (g.band !== band) reset(g.band, g.rows);
                 }}
               >
                 <i />
@@ -273,7 +323,15 @@ export default function Explorer({
             </p>
           </div>
         </section>
-        <Summary pair={pair} reset={() => reset(rows)} />
+        {pair ? (
+          <Summary pair={pair} reset={() => reset(band, rows)} />
+        ) : (
+          <MissingPair
+            problem={problem}
+            canPick={rows.length > 1}
+            reset={() => reset(band, rows)}
+          />
+        )}
       </div>
       <div role="alert" className="warning">
         {warning}
@@ -284,7 +342,7 @@ export default function Explorer({
           <a href={source} target="_blank" rel="noreferrer">
             Vera C. Rubin Observatory alerts via Fink <ArrowUpRight size={15} />
           </a>
-          <span>Retrieved {retrieved}</span>
+          <span>Retrieved {utc(fetchedAt)}</span>
         </div>
         <p>
           Alert coverage may be incomplete. A gap means this query returned no

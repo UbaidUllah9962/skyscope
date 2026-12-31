@@ -1,17 +1,30 @@
 "use client";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { RefreshCw, ArrowUpRight } from "lucide-react";
 export default function Notice({
   source,
   message,
   retryAt,
   empty = false,
+  hint,
+  heading = false,
+  showExample = false,
+  section = false,
+  clearHref,
 }: {
-  source: string;
+  source?: string;
   message: string;
+  hint?: string;
+  heading?: boolean;
+  showExample?: boolean;
+  section?: boolean;
+  clearHref?: string;
   retryAt?: number;
   empty?: boolean;
 }) {
+  const Title = heading ? "h1" : "h2";
+  const Wrapper = section ? "section" : "main";
   const [ready, setReady] = useState(!retryAt);
   useEffect(() => {
     if (!retryAt) return;
@@ -25,8 +38,12 @@ export default function Notice({
     return () => clearTimeout(timer);
   }, [retryAt]);
   return (
-    <main className="wrap card notice">
-      <h2 role="alert">{message}</h2>
+    <Wrapper
+      id={section ? undefined : "main"}
+      className={"card notice" + (section ? "" : " wrap")}
+    >
+      <Title role="alert">{message}</Title>
+      {hint && <p>{hint}</p>}
       {retryAt && !ready && (
         <p>
           Try again after {new Date(Math.min(retryAt, 8.64e15)).toUTCString()}.
@@ -42,9 +59,21 @@ export default function Notice({
           Retry
         </button>
       )}
-      <a href={source} target="_blank" rel="noreferrer">
-        Check Fink <ArrowUpRight size={16} />
-      </a>
-    </main>
+      {clearHref && (
+        <Link href={clearHref} className="action" prefetch={false}>
+          Clear filters
+        </Link>
+      )}
+      {showExample && (
+        <Link href="/" className="action" prefetch={false}>
+          Open the example
+        </Link>
+      )}
+      {source && (
+        <a href={source} target="_blank" rel="noreferrer">
+          Check Fink <ArrowUpRight size={16} />
+        </a>
+      )}
+    </Wrapper>
   );
 }

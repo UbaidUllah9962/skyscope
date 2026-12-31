@@ -9,7 +9,7 @@
     "test": "vitest run",
     "lint": "eslint src",
     "typecheck": "tsc --noEmit",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs && node scripts/smoke-discover.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.2",

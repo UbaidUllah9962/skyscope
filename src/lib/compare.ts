@@ -5,6 +5,7 @@ export type Point = {
   band: Band;
   deltaNjy: number;
   errorNjy: number | null;
+  sourceId: string | null;
 };
 export type Observation = Point & { id: number; day: number };
 export type Slot = "A" | "B";
@@ -33,6 +34,10 @@ export function latest(rows: Observation[]): Pair {
     B: rows.length > 1 ? rows.at(-1) : undefined,
   };
 }
+// Points are sorted by time, so the lower list position is never later.
+export function order(a: Observation, b: Observation): Pair {
+  return a.id < b.id ? { A: a, B: b } : { A: b, B: a };
+}
 export function select(
   pair: Pair,
   slot: Slot,
@@ -40,7 +45,7 @@ export function select(
 ): Pair | null {
   const other = slot === "A" ? pair.B : pair.A;
   if (!other || other.id === point.id) return null;
-  return point.id < other.id ? { A: point, B: other } : { A: other, B: point };
+  return order(point, other);
 }
 export function compare(a: Point, b: Point) {
   if (a.band !== b.band)

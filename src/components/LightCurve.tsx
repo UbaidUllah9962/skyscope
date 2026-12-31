@@ -24,14 +24,14 @@ import { axes } from "@/lib/axes";
 
 type Props = {
   rows: Observation[];
-  pair: Pair;
+  pair: Pair | null;
   pick: (row: Observation) => void;
   bars: boolean;
 };
 type Tip = { row: Observation; x: number; y: number };
 type DotProps = { cx?: number; cy?: number; index: number };
 const Highlight = createContext<{
-  pair: Pair;
+  pair: Pair | null;
   active: Observation | null;
 } | null>(null);
 const ticks = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 6 });
@@ -44,7 +44,7 @@ function Markers({ bars, rows }: { bars: boolean; rows: Observation[] }) {
     plot = usePlotArea();
   if (!x || !y || !plot) return null;
   const gap =
-    pair.B &&
+    pair?.B &&
     Math.abs(x(pair.A.day)! - x(pair.B.day)!) < 37 &&
     Math.abs(y(pair.A.deltaNjy)! - y(pair.B.deltaNjy)!) < 59;
   return (
@@ -67,7 +67,7 @@ function Markers({ bars, rows }: { bars: boolean; rows: Observation[] }) {
             );
           })}
         {(["A", "B"] as const).map((slot) => {
-          const p = pair[slot];
+          const p = pair?.[slot];
           if (!p) return null;
           const cx = x(p.day)!,
             cy = y(p.deltaNjy)!;
