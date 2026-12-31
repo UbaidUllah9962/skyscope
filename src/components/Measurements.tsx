@@ -1,23 +1,30 @@
-import { ChevronLeft, ChevronRight, Table2 } from "lucide-react";
+import { Table2 } from "lucide-react";
 import {
   day,
   flux,
   time,
   uncertainty,
+  type Band,
   type Pair,
   type Observation,
   type Slot,
 } from "@/lib/compare";
+import Pager from "./Pager";
 const size = 25;
 type Props = {
+  band: Band;
+  // Only the readings in the chosen days, out of the total in this filter.
   rows: Observation[];
+  total: number;
   pair: Pair | null;
   pick: (row: Observation, slot: Slot) => void;
   page: number;
   setPage: (n: number) => void;
 };
 export default function Measurements({
+  band,
   rows,
+  total,
   pair,
   pick,
   page,
@@ -35,28 +42,14 @@ export default function Measurements({
           <Table2 />
           Measurements <span className="count">{rows.length}</span>
         </h2>
-        <div className="page">
-          <span aria-live="polite">
-            {start + 1}–{start + visible.length} of {rows.length}
-          </span>
-          <button
-            className="icon"
-            aria-label="Previous page"
-            onClick={() => setPage(page - 1)}
-            disabled={!page}
-          >
-            <ChevronLeft size={18} />
-          </button>
-          <button
-            className="icon"
-            aria-label="Next page"
-            onClick={() => setPage(page + 1)}
-            disabled={start + size >= rows.length}
-          >
-            <ChevronRight size={18} />
-          </button>
-        </div>
+        <Pager page={page} size={size} total={rows.length} onPage={setPage} />
       </div>
+      {rows.length < total && (
+        <p className="scope" role="status">
+          Showing {rows.length} of {total} readings, from the days chosen in the
+          analysis.
+        </p>
+      )}
       <div
         className="scroll"
         role="region"
@@ -65,8 +58,8 @@ export default function Measurements({
       >
         <table>
           <caption className="sr">
-            Measurements in the {rows[0].band} filter, latest first. Choose A or
-            B to replace a measurement. The earlier reading is always labeled A.
+            Measurements in the {band} filter, latest first. Choose A or B to
+            replace a measurement. The earlier reading is always labeled A.
           </caption>
           <thead>
             <tr>
@@ -111,7 +104,7 @@ export default function Measurements({
                       key={slot}
                       aria-pressed={pair?.[slot]?.id === row.id}
                       aria-label={"Select day " + day(row.day) + " as " + slot}
-                      disabled={rows.length < 2}
+                      disabled={total < 2}
                       onClick={() => pick(row, slot)}
                     >
                       {slot}

@@ -59,6 +59,14 @@ has its own rotation, so the panels are not aligned and there is no overlay or
 slider. Contrast is set per image, so use the measurements or the original FITS
 files, not screen brightness, to compare light.
 
+**Analyze** shows every filter on shared scales, the change from A to B with its
+estimated uncertainty, and a summary of the current filter. Drag across the chart
+or type days to narrow the statistics, the table and the downloads. An optional
+check flags readings far from the median. Nothing is left out unless you ask.
+**How this was calculated** lists each formula and assumption. CSV and JSON
+downloads keep full precision. Their `selection` column says which rows were
+`selected` and which were `A` or `B`. Import ID columns as text in a spreadsheet.
+
 Day zero uses the earliest valid observation across all bands. Times are in
 MJD (TAI). Flux is the signed point-source measurement in the difference image,
 in nanojanskys. Reported uncertainties are displayed individually. A difference

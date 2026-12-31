@@ -63,14 +63,34 @@ test("ignores values that are not a filter or a source ID", () => {
     band: null,
     a: null,
     b: null,
-    images: false,
+    view: null,
+    range: { from: null, to: null },
   });
 });
-test("keeps the image view in the URL only while it is open", () => {
-  expect(parseState(new URLSearchParams("view=images")).images).toBe(true);
-  expect(parseState(new URLSearchParams("view=other")).images).toBe(false);
-  expect(serializeState("g", undefined, true)).toBe("band=g&view=images");
-  expect(serializeState("g", undefined, false)).toBe("band=g");
+test("keeps the open view in the URL", () => {
+  const view = (query: string) => parseState(new URLSearchParams(query)).view;
+  expect(view("view=images")).toBe("images");
+  expect(view("view=analysis")).toBe("analysis");
+  expect(view("view=other")).toBeNull();
+  expect(serializeState("g", undefined, { view: "images" })).toBe(
+    "band=g&view=images",
+  );
+});
+test("shares the chosen days only with the analysis", () => {
+  const range = { from: 61003.5, to: null };
+  const query = serializeState("g", undefined, { view: "analysis", range });
+  expect(query).toBe("band=g&view=analysis&from=61003.5");
+  expect(parseState(new URLSearchParams(query)).range).toEqual(range);
+  expect(serializeState("g", undefined, { view: "images", range })).toBe(
+    "band=g&view=images",
+  );
+});
+test("ignores days that are unreadable or reversed", () => {
+  const range = (query: string) =>
+    parseState(new URLSearchParams("view=analysis&" + query)).range;
+  const none = { from: null, to: null };
+  expect(range("from=x&to=1e5")).toEqual(none);
+  expect(range("from=5&to=2")).toEqual(none);
 });
 test("restores the only observation in a filter", () => {
   const single = groupPoints([point(1, "z", "301")]);

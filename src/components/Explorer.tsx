@@ -6,6 +6,7 @@ import {
   ArrowUpRight,
   ArrowLeftRight,
   ChartScatter,
+  ChartSpline,
   Images,
   Info,
   Lightbulb,
@@ -27,7 +28,14 @@ import {
   type Slot,
   type Pair,
 } from "@/lib/compare";
-import { parseState, resolveState, serializeState } from "@/lib/explorer-state";
+import { everything, withinRange, type Range } from "@/lib/analysis";
+import {
+  parseState,
+  resolveState,
+  serializeState,
+  type View,
+} from "@/lib/explorer-state";
+import AnalysisPanel from "./AnalysisPanel";
 import ImageComparison from "./ImageComparison";
 import LightCurve from "./LightCurve";
 import Measurements from "./Measurements";
@@ -52,13 +60,13 @@ function Reading({ slot, row }: { slot: Slot; row: Observation }) {
 function Summary({
   pair,
   reset,
-  images,
-  onImages,
+  view,
+  onView,
 }: {
   pair: Pair;
   reset: () => void;
-  images: boolean;
-  onImages: () => void;
+  view: View;
+  onView: (view: View) => void;
 }) {
   const { A, B } = pair;
   const result = B && compare(A, B);
@@ -134,15 +142,26 @@ function Summary({
           </p>
         )}
       </div>
-      <button
-        className="action inspect"
-        aria-expanded={images}
-        aria-controls={images ? "images" : undefined}
-        onClick={onImages}
-      >
-        <Images size={17} />
-        Inspect images
-      </button>
+      <div className="views">
+        <button
+          className="action"
+          data-view="images"
+          aria-expanded={view === "images"}
+          onClick={() => onView(view === "images" ? null : "images")}
+        >
+          <Images size={17} />
+          Inspect images
+        </button>
+        <button
+          className="action"
+          data-view="analysis"
+          aria-expanded={view === "analysis"}
+          onClick={() => onView(view === "analysis" ? null : "analysis")}
+        >
+          <ChartSpline size={17} />
+          Analyze
+        </button>
+      </div>
     </section>
   );
 }
@@ -223,12 +242,13 @@ export default function Explorer({
 }: Props) {
   const groups = useMemo(() => groupPoints(points), [points]);
   const search = useSearchParams();
-  const [{ band, pair, problem }, setView] = useState(() =>
+  const [{ band, pair, problem }, setChoice] = useState(() =>
     resolveState(groups, parseState(search)),
   );
   const rows = groups.find((g) => g.band === band)!.rows;
-  const [images, setImages] = useState(() => parseState(search).images);
-  const imagesRef = useRef<HTMLDivElement>(null);
+  const [view, setView] = useState(() => parseState(search).view);
+  const [range, setRange] = useState(() => parseState(search).range);
+  const viewRef = useRef<HTMLDivElement>(null);
   const [bars, setBars] = useState(false);
   const [page, setPage] = useState(0);
   const [next, setNext] = useState<Slot>("A");
@@ -242,28 +262,44 @@ export default function Explorer({
   // The URL records the selection for sharing without asking the server again.
   const written = useRef(search.toString());
   function share(band: Band, pair?: Pair) {
-    written.current = serializeState(band, pair, images);
+    written.current = serializeState(band, pair, { view, range });
     window.history.replaceState(null, "", "?" + written.current);
   }
-  function openImages(open: boolean) {
-    setImages(open);
+  // Change only the open section and its days, and keep the selection as it is.
+  function shareView(view: View, { from, to }: Range) {
     const query = new URLSearchParams(window.location.search);
-    if (open) query.set("view", "images");
-    else query.delete("view");
+    const set = (name: string, value: string | number | null) =>
+      value === null ? query.delete(name) : query.set(name, String(value));
+    set("view", view);
+    set("from", from);
+    set("to", to);
     written.current = query.toString();
     window.history.replaceState(
       null,
       "",
       window.location.pathname + (query.size ? "?" + query : ""),
     );
+  }
+  function openView(next: View) {
+    const closed = view;
+    setView(next);
+    setRange(everything);
+    setPage(0);
+    shareView(next, everything);
     // Wait until the section is there, or gone.
     requestAnimationFrame(() => {
-      if (open) imagesRef.current?.scrollIntoView({ block: "start" });
-      else document.querySelector<HTMLElement>(".inspect")?.focus();
+      if (next) viewRef.current?.scrollIntoView({ block: "start" });
+      else
+        document.querySelector<HTMLElement>(`[data-view="${closed}"]`)?.focus();
     });
   }
-  function show(view: ReturnType<typeof resolveState>) {
-    setView(view);
+  function chooseRange(range: Range) {
+    setRange(range);
+    setPage(0);
+    shareView("analysis", range);
+  }
+  function show(choice: ReturnType<typeof resolveState>) {
+    setChoice(choice);
     setNext("A");
     setPage(0);
     setWarning("");
@@ -279,7 +315,8 @@ export default function Explorer({
     if (query.toString() === written.current) return;
     written.current = query.toString();
     const state = parseState(query);
-    setImages(state.images);
+    setView(state.view);
+    setRange(state.range);
     show(resolveState(groups, state));
   }, [search, groups]);
   function pick(row: Observation, slot?: Slot) {
@@ -287,7 +324,7 @@ export default function Explorer({
     if (!pair) {
       const partner = rows.at(-1) === row ? rows.at(-2)! : rows.at(-1)!;
       const started = order(row, partner);
-      setView({ band, pair: started, problem: null });
+      setChoice({ band, pair: started, problem: null });
       setNext(started.A === row ? "B" : "A");
       share(band, started);
       return;
@@ -299,7 +336,7 @@ export default function Explorer({
       if (!slot) setNext(row.id === pair.A.id ? "B" : "A");
       return;
     }
-    setView({ band, pair: updated, problem: null });
+    setChoice({ band, pair: updated, problem: null });
     share(band, updated);
     setNext(updated.A.id === row.id ? "B" : "A");
     setWarning("");
@@ -371,8 +408,8 @@ export default function Explorer({
           <Summary
             pair={pair}
             reset={() => reset(band, rows)}
-            images={images}
-            onImages={() => openImages(!images)}
+            view={view}
+            onView={openView}
           />
         ) : (
           <MissingPair
@@ -385,17 +422,31 @@ export default function Explorer({
       <div role="alert" className="warning">
         {warning}
       </div>
-      {images && pair && (
-        <div ref={imagesRef}>
+      <div ref={viewRef} className="view">
+        {view === "images" && pair && (
           <ImageComparison
             pair={pair}
             band={band}
             objectId={objectId}
-            onClose={() => openImages(false)}
+            onClose={() => openView(null)}
           />
-        </div>
-      )}
-      <Measurements {...{ rows, pair, pick, page, setPage }} />
+        )}
+        {view === "analysis" && pair && (
+          <AnalysisPanel
+            {...{ objectId, source, fetchedAt, stale, skipped, groups, band }}
+            pair={pair}
+            range={range}
+            dayZero={points[0].mjdTai}
+            onRange={chooseRange}
+            onClose={() => openView(null)}
+          />
+        )}
+      </div>
+      <Measurements
+        {...{ band, pair, pick, page, setPage }}
+        rows={withinRange(rows, range)}
+        total={rows.length}
+      />
       <footer>
         <div>
           <a href={source} target="_blank" rel="noreferrer">

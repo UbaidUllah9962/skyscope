@@ -99,7 +99,7 @@ const checks = {
     await page.locator(".images").waitFor({ state: "detached" });
     assert(!page.url().includes("view=") && page.url().includes("b=" + b));
     await page.waitForFunction(() =>
-      document.activeElement?.classList.contains("inspect"),
+      document.activeElement?.matches('[data-view="images"]'),
     );
     assert.deepEqual(errors, []);
   },

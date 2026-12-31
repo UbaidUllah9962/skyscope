@@ -1,3 +1,4 @@
+import { everything, type Range } from "./analysis";
 import {
   bands,
   groupPoints,
@@ -11,24 +12,42 @@ import { parseObjectId } from "./object-id";
 
 // The selection kept in the page URL. A and B are Fink source IDs because the
 // local Observation.id is a list position that can change on refresh.
+export type View = "images" | "analysis" | null;
 export type SharedState = {
   band: Band | null;
   a: string | null;
   b: string | null;
-  images: boolean;
+  view: View;
+  range: Range;
 };
 type Params = { get(name: string): string | null };
 
+function parseRange(params: Params): Range {
+  const read = (name: string) => {
+    const text = params.get(name) ?? "";
+    return /^\d{1,6}(\.\d{1,12})?$/.test(text) ? Number(text) : null;
+  };
+  const from = read("from"),
+    to = read("to");
+  return from !== null && to !== null && from > to ? everything : { from, to };
+}
+
 export function parseState(params: Params): SharedState {
+  const view = params.get("view");
   return {
     band: bands.find((b) => b === params.get("band")) ?? null,
     a: parseObjectId(params.get("a") ?? ""),
     b: parseObjectId(params.get("b") ?? ""),
-    images: params.get("view") === "images",
+    view: view === "images" || view === "analysis" ? view : null,
+    range: view === "analysis" ? parseRange(params) : everything,
   };
 }
 
-export function serializeState(band: Band, pair?: Pair, images = false) {
+export function serializeState(
+  band: Band,
+  pair?: Pair,
+  { view = null, range = everything }: Partial<SharedState> = {},
+) {
   const params = new URLSearchParams({ band });
   const a = pair?.A.sourceId,
     b = pair?.B?.sourceId;
@@ -36,13 +55,17 @@ export function serializeState(band: Band, pair?: Pair, images = false) {
     params.set("a", a);
     if (b) params.set("b", b);
   }
-  if (images) params.set("view", "images");
+  if (view) params.set("view", view);
+  if (view === "analysis") {
+    if (range.from !== null) params.set("from", String(range.from));
+    if (range.to !== null) params.set("to", String(range.to));
+  }
   return params.toString();
 }
 
 export function resolveState(
   groups: ReturnType<typeof groupPoints>,
-  { band, a, b }: Omit<SharedState, "images">,
+  { band, a, b }: Pick<SharedState, "band" | "a" | "b">,
 ): { band: Band; pair: Pair | null; problem: string | null } {
   const group = groups.find((g) => g.band === band);
   if (band && !group)

@@ -60,7 +60,12 @@ const number = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 3,
   minimumFractionDigits: 3,
 });
-export const flux = (value: number) => number.format(value).replace("-", "−");
+// Three decimals, unless that would show a real value as zero.
+export const flux = (value: number) =>
+  (value !== 0 && Math.abs(value) < 0.0005
+    ? value.toExponential(2)
+    : number.format(value)
+  ).replaceAll("-", "−");
 export const uncertainty = (value: number | null) =>
   value === null ? "Uncertainty unavailable" : "±" + flux(value);
 export const day = (value: number) => value.toFixed(2);
