@@ -1,7 +1,7 @@
-# Sky Changes | From one light curve to a sky explorer
+# SkyScope | From one light curve to a sky explorer
 
 Implementation plan for the supplied Next.js project, version 1.0.0  
-31 December 2026 · Proposed work · Repository location `docs/SKY_CHANGES_ROADMAP.md`
+31 December 2026 · Proposed work · Repository location `docs/SKYSCOPE_ROADMAP.md`
 
 **First milestone** — Make the existing explorer work for any supported Rubin object ID. Then build Discover, Map, Images and Analysis around the same object and observations. Start without a database or a bulk archive download.
 
