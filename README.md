@@ -1,4 +1,10 @@
-# What changed in the sky?
+# SkyScope
+
+**Explore the universe through real astronomical data.**
+
+SkyScope is an open-source astronomy platform for exploring real telescope observations, visualizing light curves, and analyzing changes in the night sky.
+
+## What changed in the sky?
 
 Explore [Rubin object 313761043604045880](https://lsst.fink-portal.org/313761043604045880)
 in one telescope filter at a time. A Next.js App Router server component fetches
