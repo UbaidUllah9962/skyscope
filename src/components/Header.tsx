@@ -28,7 +28,7 @@ export default function Header({
       <div className="wrap mast">
         <div>
           <h1>
-            What changed in the sky?
+            SkyScope
             <svg aria-hidden="true" viewBox="0 0 44 40" width="42" height="40">
               <path
                 fill="#b99aff"
