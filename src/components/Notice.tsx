@@ -42,7 +42,9 @@ export default function Notice({
       id={section ? undefined : "main"}
       className={"card notice" + (section ? "" : " wrap")}
     >
-      <Title role="alert">{message}</Title>
+      <div role="alert">
+        <Title>{message}</Title>
+      </div>
       {hint && <p>{hint}</p>}
       {retryAt && !ready && (
         <p>

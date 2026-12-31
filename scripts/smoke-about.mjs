@@ -1,12 +1,10 @@
 // Opt-in browser test of the About page. It needs a running production server.
 // The links it follows open pages that use real Fink data.
-import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
+import { launch } from "./browser.mjs";
 
 const base = process.env.BASE_URL || "http://localhost:3000";
-const browser = await chromium.launch({
-  executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
-});
+const browser = await launch();
 
 async function open(path, viewport = { width: 1366, height: 900 }) {
   const page = await browser.newPage({ viewport });

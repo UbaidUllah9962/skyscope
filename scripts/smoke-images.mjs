@@ -1,7 +1,7 @@
 // Opt-in browser test of the telescope images. Like smoke.mjs, it uses real
 // Fink data and needs a running production server.
-import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
+import { launch } from "./browser.mjs";
 
 const base = process.env.BASE_URL || "http://localhost:3000";
 const object = "/objects/313761043604045880";
@@ -9,9 +9,7 @@ const object = "/objects/313761043604045880";
 const a = "313761043604045880",
   b = "170063687211548713";
 const pair = `${object}?band=r&a=${a}&b=${b}`;
-const browser = await chromium.launch({
-  executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
-});
+const browser = await launch();
 
 async function open(path, prepare) {
   const page = await browser.newPage({

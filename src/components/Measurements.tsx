@@ -53,7 +53,7 @@ export default function Measurements({
       <div
         className="scroll"
         role="region"
-        aria-labelledby="measurements"
+        aria-label="Measurements table"
         tabIndex={0}
       >
         <table>

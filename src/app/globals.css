@@ -144,10 +144,6 @@ svg {
   color: var(--muted);
   font-size: 13.5px;
 }
-.feed-form label small {
-  position: absolute;
-  clip-path: inset(50%);
-}
 .feed-form select,
 .feed-form input,
 .local select {
@@ -1946,5 +1942,22 @@ footer a {
   .local label,
   .local .filters {
     width: 100%;
+  }
+}
+/* Safari ignores the height of a dropdown that keeps its native look. */
+:root select {
+  appearance: none;
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23c4cbe2' stroke-width='1.8'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  text-overflow: ellipsis;
+}
+/* Fingers need bigger targets than a mouse does. */
+@media (pointer: coarse) {
+  :root :is(button, select, summary, .nav-link, .original),
+  :root :is(.found, .notice, footer > div) a {
+    min-width: 44px;
+    min-height: 44px;
   }
 }

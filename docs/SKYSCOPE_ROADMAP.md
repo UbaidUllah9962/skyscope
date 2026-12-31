@@ -249,10 +249,10 @@ Run `npm start` and then `npm run smoke` in another terminal for the optional li
 | Excess requests | Switch filters, select points, change table pages and pan the map. Verify only explicit data actions initiate new archive queries. |
 | Partial or invalid data | Mock HTTP 429, timeout, bad JSON, an empty array, invalid rows, missing coordinates and one failed image. |
 | Misleading interpretation | Check signed flux, missing errors, repeated timestamps, no cross-band pairs and no automatic discovery claims. |
-| Accessibility | Complete the full journey with keyboard only, then by touch. Verify visible focus, screen-reader labels, zoom and reduced motion. |
+| Accessibility | Complete the full journey with keyboard only, then by touch. Verify visible focus, screen-reader labels, zoom and reduced motion. *Partly automated in `scripts/smoke-access.mjs`. A screen reader and a real phone are still untested.* |
 | Public deployment | Check attribution, data reuse, request and response limits, cache isolation, mobile screenshots and rollback to the example explorer. |
 
-**Final demonstration.** Start in Discover, open a result, locate it on the map, return to the light curve, select A and B, inspect images, export the selected filter and reopen a shared link in a clean browser. Confirm each ID against Fink. Verify a visitor can still compare measurements if the map or images fail.
+**Final demonstration.** Start in Discover, open a result, locate it on the map, return to the light curve, select A and B, inspect images, export the selected filter and reopen a shared link in a clean browser. Confirm each ID against Fink. Verify a visitor can still compare measurements if the map or images fail. *Automated in `scripts/smoke-journey.mjs`, except the map failure, which is in `scripts/smoke-map.mjs`.*
 
 ## Technical references
 

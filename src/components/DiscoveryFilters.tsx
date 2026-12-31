@@ -59,11 +59,15 @@ export default function DiscoveryFilters({
         </select>
       </label>
       <label>
-        First day <small>optional</small>
+        <span>
+          First day <small>(optional)</small>
+        </span>
         <input type="date" name="from" defaultValue={query.from ?? ""} />
       </label>
       <label>
-        Last day <small>optional</small>
+        <span>
+          Last day <small>(optional)</small>
+        </span>
         <input type="date" name="to" defaultValue={query.to ?? ""} />
       </label>
       <Submit />

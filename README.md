@@ -140,3 +140,10 @@ To run the optional live browser checks, start the production server on port
 3000 and run `npm run smoke` in another terminal. Set `CHROMIUM_PATH` if
 Chromium is installed somewhere other than `/usr/bin/chromium`, and `BASE_URL` if
 the server is not at `http://localhost:3000`.
+
+The checks also run in Firefox and in WebKit, the engine behind Safari. Run
+`npx playwright-core install firefox webkit` once, then set `SMOKE_BROWSER` to
+`firefox` or `webkit`. `scripts/smoke-journey.mjs` follows one whole visit, and
+`scripts/smoke-access.mjs` checks headings, names, keyboard focus, touch targets
+and 200% zoom on every page. Neither replaces trying a real phone and a screen
+reader before a release.

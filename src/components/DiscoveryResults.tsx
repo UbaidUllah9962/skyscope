@@ -208,19 +208,21 @@ export default function DiscoveryResults({
             aria-label="Latest filter, within these results"
           >
             <div>Within these results</div>
-            {present.map((b) => (
-              <button
-                key={b}
-                data-band={b}
-                aria-pressed={view.band === b}
-                aria-label={b + " filter"}
-                onClick={() => update({ band: view.band === b ? null : b })}
-              >
-                <i />
-                {b}
-                <span>{objects.filter((o) => o.latest.band === b).length}</span>
-              </button>
-            ))}
+            {present.map((b) => {
+              const count = objects.filter((o) => o.latest.band === b).length;
+              return (
+                <button
+                  key={b}
+                  data-band={b}
+                  aria-pressed={view.band === b}
+                  aria-label={`${b} ${count} ${count === 1 ? "object" : "objects"}`}
+                  onClick={() => update({ band: view.band === b ? null : b })}
+                >
+                  <i />
+                  {b} <span>{count}</span>
+                </button>
+              );
+            })}
           </div>
           <label>
             Sort
@@ -242,7 +244,7 @@ export default function DiscoveryResults({
           <div
             className="scroll"
             role="region"
-            aria-labelledby="found"
+            aria-label="Results table"
             tabIndex={0}
           >
             <table className="found" role="table">

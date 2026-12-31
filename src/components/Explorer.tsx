@@ -376,16 +376,13 @@ export default function Explorer({
                 key={g.band}
                 data-band={g.band}
                 aria-pressed={g.band === band}
-                aria-label={
-                  g.band + " filter, " + g.rows.length + " measurements"
-                }
+                aria-label={`${g.band} ${g.rows.length} measurements`}
                 onClick={() => {
                   if (g.band !== band) reset(g.band, g.rows);
                 }}
               >
                 <i />
-                {g.band}
-                <span>{g.rows.length}</span>
+                {g.band} <span>{g.rows.length}</span>
               </button>
             ))}
           </div>

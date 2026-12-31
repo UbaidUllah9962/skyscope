@@ -1,14 +1,12 @@
 // Opt-in browser test of the analysis. Like smoke.mjs, it uses real Fink data
 // and needs a running production server.
-import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { launch } from "./browser.mjs";
 
 const base = process.env.BASE_URL || "http://localhost:3000";
 const object = "/objects/313761043604045880";
-const browser = await chromium.launch({
-  executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
-});
+const browser = await launch();
 
 async function open(path, viewport = { width: 1366, height: 900 }) {
   const page = await browser.newPage({ viewport });

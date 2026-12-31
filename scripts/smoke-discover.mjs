@@ -1,11 +1,9 @@
 // Opt-in live check of the Discover page. Start a production server first.
-import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
+import { launch } from "./browser.mjs";
 
 const base = process.env.BASE_URL || "http://localhost:3000";
-const browser = await chromium.launch({
-  executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
-});
+const browser = await launch();
 try {
   const page = await browser.newPage({
     viewport: { width: 1366, height: 900 },

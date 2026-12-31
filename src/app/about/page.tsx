@@ -266,7 +266,8 @@ export default function About() {
             <div key={id}>
               <dt>{name} background</dt>
               <dd>
-                {credit} Photographed {taken}. See the{" "}
+                {credit} Photographed {taken}. CDS shares its map version under
+                the ODbL 1.0. For the original photographs, see the{" "}
                 <Out href="https://archive.stsci.edu/dss/copyright.html">
                   copyright holders
                 </Out>

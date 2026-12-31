@@ -1,13 +1,12 @@
 // Opt-in browser test of the sky map. Like smoke.mjs, it uses real Fink data
 // and needs a running production server.
-import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
+import { launch } from "./browser.mjs";
 
 const base = process.env.BASE_URL || "http://localhost:3000";
 const region = "/map?ra=8.986275&dec=-42.709834&radiusArcsec=60";
 const example = "313761043604045880";
-const browser = await chromium.launch({
-  executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
+const browser = await launch({
   args: process.platform === "darwin" ? ["--use-angle=metal"] : [],
 });
 

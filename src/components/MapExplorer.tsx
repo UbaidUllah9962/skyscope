@@ -219,7 +219,7 @@ export default function MapExplorer({
           <div
             className="scroll"
             role="region"
-            aria-labelledby="found"
+            aria-label="Results table"
             tabIndex={0}
           >
             <table className="found" role="table">

@@ -1,15 +1,13 @@
 // Opt-in integration smoke test. Start a production server locally first.
 // This is separate from the offline unit tests because it uses real Fink data.
-import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
+import { launch, tabKey } from "./browser.mjs";
 
 const base = process.env.BASE_URL || "http://localhost:3000";
 const example = "313761043604045880";
 const second = "313853517401948185";
 
-const browser = await chromium.launch({
-  executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
-});
+const browser = await launch();
 try {
   const page = await browser.newPage({
     hasTouch: true,
@@ -163,7 +161,7 @@ try {
   const invalid = await page.goto(base + "/objects/abc");
   assert.equal(invalid.status(), 404);
   await page.getByText("isn’t a valid Rubin object ID").waitFor();
-  await page.keyboard.press("Tab");
+  await page.keyboard.press(tabKey);
   assert.equal(
     await page.evaluate(() => document.activeElement.textContent),
     "Skip to content",
