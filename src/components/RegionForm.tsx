@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useRef } from "react";
 import Form from "next/form";
 import Link from "next/link";
 import { useFormStatus } from "react-dom";
@@ -20,9 +21,22 @@ export default function RegionForm({
   dec = "",
   radius = String(defaultRadius),
 }: RegionText) {
+  const form = useRef<HTMLFormElement>(null);
+  const unsent = useRef(false);
+  // Follow the page, but never replace what someone is still typing.
+  useEffect(() => {
+    if (!form.current || unsent.current) return;
+    const values = { ra, dec, radiusArcsec: radius };
+    for (const [name, value] of Object.entries(values)) {
+      const input = form.current.elements.namedItem(name);
+      if (input instanceof HTMLInputElement) input.value = value;
+    }
+  }, [ra, dec, radius]);
   return (
     <Form
-      key={[ra, dec, radius].join()}
+      ref={form}
+      onInput={() => (unsent.current = true)}
+      onSubmit={() => (unsent.current = false)}
       action="/map"
       prefetch={false}
       className="card feed-form region-form"

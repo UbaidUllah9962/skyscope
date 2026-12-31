@@ -141,6 +141,31 @@ const checks = {
     assert(page.url().includes("dec=-42.709834"));
     assert.match(await viewText(page), /Dec −42\.70983/);
   },
+  async "typing during a search is kept when it finishes"() {
+    const { page } = await open("/map", {}, (p) =>
+      p.route(/\/map\?.*dec=-42\.7&/, async (route) => {
+        await new Promise((done) => setTimeout(done, 1500));
+        await route.continue();
+      }),
+    );
+    await ready(page);
+    const dec = page.getByLabel(/Declination/);
+    await page.getByLabel(/Right ascension/).fill("8.986275");
+    await dec.fill("-42.7");
+    await dec.press("Enter");
+    await dec.fill("-42.709834");
+    await page.waitForURL("**dec=-42.7&**");
+    await rows(page).first().waitFor();
+    assert.equal(await dec.inputValue(), "-42.709834");
+    await dec.press("Enter");
+    await page.waitForURL("**dec=-42.709834**");
+    // Without new typing, the fields follow the page.
+    await page.goBack();
+    await page.waitForURL("**dec=-42.7&**");
+    await page.waitForFunction(
+      () => document.querySelector("input[name=dec]").value === "-42.7",
+    );
+  },
   async "drawing stops after leaving the map"() {
     const { page } = await open("/map", {}, (p) =>
       p.addInitScript(() => {
