@@ -40,6 +40,15 @@ test("keeps zero and negative values and sorts by time", () => {
   expect(points[1].errorNjy).toBeNull();
   expect(skipped).toBe(1);
 });
+test("reports the position of the latest measurement that has one", () => {
+  const { position } = normalize([
+    { ...row(3, 1), "r:ra": null, "r:dec": null },
+    { ...row(2, 1), "r:ra": 61.96, "r:dec": -48.71 },
+    { ...row(1, 1), "r:ra": 10, "r:dec": 10 },
+  ]);
+  expect(position).toEqual({ raDeg: 61.96, decDeg: -48.71 });
+  expect(normalize([row(1, 1)]).position).toBeNull();
+});
 test("distinguishes an empty list from unexpected data", () => {
   expect(normalize([]).points).toEqual([]);
   expect(() => normalize({})).toThrow();
@@ -160,7 +169,8 @@ test("coalesces the fixed server query and preserves the retrieval timestamp for
   expect(a).toEqual(b);
   expect(JSON.parse(http.mock.calls[0][1].body)).toEqual({
     diaObjectId: exampleId,
-    columns: "r:diaSourceId,r:midpointMjdTai,r:band,r:psfFlux,r:psfFluxErr",
+    columns:
+      "r:diaSourceId,r:midpointMjdTai,r:band,r:psfFlux,r:psfFluxErr,r:ra,r:dec",
     "output-format": "json",
   });
   vi.setSystemTime(900000);

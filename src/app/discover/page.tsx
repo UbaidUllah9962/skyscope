@@ -101,6 +101,10 @@ export default async function Page({ searchParams }: Props) {
         <Link href="/" prefetch={false}>
           try the example
         </Link>
+        . You can also{" "}
+        <Link href="/map" prefetch={false}>
+          search by coordinates
+        </Link>
         .
       </p>
       <Suspense

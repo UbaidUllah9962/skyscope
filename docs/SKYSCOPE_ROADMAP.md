@@ -227,8 +227,8 @@ A database, user accounts, a paid AI service and a local mirror of survey imager
 ### Suggested pull requests
 
 - [x] **PR 1** — Parameterized loader, lossless IDs, cache isolation, navigation, object search and dynamic page. Preserve the root example.
-- [x] **PR 2** — Discovery feed, grouped results, filters, source links, URL restoration and failure states. *Coordinate search and **Locate on map** wait for PR 3. The optional ranking is not built.*
-- [ ] **PR 3** — Sky viewer, coordinate validation, on-demand region query, accessible list and map fallback.
+- [x] **PR 2** — Discovery feed, grouped results, filters, source links, URL restoration and failure states. *Coordinate search and **Locate on map** arrived with PR 3. The optional ranking is not built.*
+- [x] **PR 3** — Sky viewer, coordinate validation, on-demand region query, accessible list and map fallback.
 - [ ] **PR 4** — Shared A/B links, image panels and FITS access. Enable overlays only after alignment checks.
 - [ ] **PR 5** — Statistics, worked regression, time selection and CSV/JSON exports. Ship optional period analysis separately after scientific validation.
 

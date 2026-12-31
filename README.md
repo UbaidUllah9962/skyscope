@@ -35,6 +35,13 @@ Open **Discover** to browse objects with recent alerts. Choose a Fink feed, up t
 50 alerts and optional first and last days. Filtering, sorting and paging work
 within the returned objects without a new request, and the page URL keeps them.
 
+Open **Sky map** to search a circle of up to 600 arcseconds by right ascension
+and declination, in decimal degrees. Discover results and single objects can also
+be located there. Moving the map never sends a request. **Search this area** does.
+Every marker is also in the list below the map, which keeps working if the map
+or its background can't load. The background is an older survey, not Rubin data.
+With the map focused, the arrow keys move it and plus and minus zoom.
+
 Paste an object ID into the search box, or go to `/objects/<object ID>`. The page
 URL records the filter and the two chosen observations, so copying it shares the
 comparison. If a shared observation is no longer returned, the page says which
@@ -75,7 +82,7 @@ should occur. Check at 360 px and at 200% zoom.
 [Vera C. Rubin Observatory](https://rubinobservatory.org/explore/how-rubin-works/alerts)
 alerts via [Fink](https://doc.lsst.fink-broker.org/services/api/diaobjectid/).
 The server checks that the ID is a positive 64-bit integer, then posts it as a
-string with five fixed fields to the sources endpoint. Fink returns source IDs as
+string with a fixed list of fields to the sources endpoint. Fink returns source IDs as
 bare numbers, so they are read from the original digits to avoid rounding. The
 server validates finite numbers and known filters before sorting by time.
 A successful response is reused for 15 minutes per production process, for up
@@ -89,6 +96,17 @@ on screen with its original retrieval time and a notice that the data is older.
 Discover uses Fink's tags endpoint. Fink treats its stop date as exclusive, so
 the server asks for the day after the chosen last day. A limited result is a
 sample, not a count of discoveries.
+
+The map uses Fink's conesearch endpoint, which returns the latest alert of each
+object in the circle. Results are reused for 5 minutes. Fink doesn't apply its own
+row limit exactly, so the server doesn't send one.
+
+The map viewer is [Aladin Lite](https://aladin.cds.unistra.fr/) 3.9.5 by CDS, under
+the LGPL-3.0-or-later license. It loads only on the map page, and its usage
+reporting is turned off. Visitors' browsers download background images directly
+from `alasky.cds.unistra.fr`. The version is pinned because
+`src/lib/sky-viewer.ts` relies on a few of its internals.
+
 Development requests have no persistent success cache. The app does not poll.
 
 For a multi-instance public service use a shared cache and rate limits at the

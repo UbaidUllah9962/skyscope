@@ -2,6 +2,7 @@
 import { ArrowUpRight, Check, Copy } from "lucide-react";
 import { useState } from "react";
 import Link from "next/link";
+import { mapPath } from "@/lib/sky";
 
 export default function Header({
   objectId,
@@ -74,6 +75,15 @@ export default function Header({
           {hero && (
             <Link href="/discover" className="action" prefetch={false}>
               Discover more objects
+            </Link>
+          )}
+          {!hero && (
+            <Link
+              href={mapPath({ objectId })}
+              className="action"
+              prefetch={false}
+            >
+              Locate on map
             </Link>
           )}
           <a

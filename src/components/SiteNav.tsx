@@ -14,6 +14,7 @@ export default function SiteNav() {
             SkyScope
           </Link>
           <NavLink href="/discover" label="Discover" />
+          <NavLink href="/map" label="Sky map" />
         </div>
         <ObjectSearch />
       </nav>

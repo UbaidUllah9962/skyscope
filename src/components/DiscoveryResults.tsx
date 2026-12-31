@@ -1,16 +1,12 @@
 "use client";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import {
-  ArrowUpRight,
-  ChevronLeft,
-  ChevronRight,
-  Telescope,
-} from "lucide-react";
+import { ArrowUpRight, Telescope } from "lucide-react";
 import { bands, flux, time, uncertainty } from "@/lib/compare";
 import {
   feedLabel,
   parseView,
+  placeName,
   serializeView,
   sorts,
   viewObjects,
@@ -19,6 +15,8 @@ import {
   type View,
 } from "@/lib/discovery";
 import { objectPath, sourceUrl } from "@/lib/object-id";
+import { mapPath } from "@/lib/sky";
+import Pager from "./Pager";
 import StaleNotice, { utc } from "./StaleNotice";
 
 const size = 25;
@@ -37,7 +35,6 @@ const headings = [
   "Position (degrees)",
   "Open",
 ];
-const degrees = (value: number) => value.toFixed(5).replace("-", "−");
 
 export function DiscoveryHead() {
   return (
@@ -53,7 +50,13 @@ export function DiscoveryHead() {
   );
 }
 
-function Row({ item: { objectId, latest, alerts } }: { item: FoundObject }) {
+function Row({
+  item: { objectId, latest, alerts },
+  query,
+}: {
+  item: FoundObject;
+  query: FeedQuery;
+}) {
   const { band, position } = latest;
   const cells = [
     latest.mjdTai === null ? "Not reported" : time(latest.mjdTai),
@@ -68,24 +71,31 @@ function Row({ item: { objectId, latest, alerts } }: { item: FoundObject }) {
     latest.deltaNjy === null ? "Not reported" : flux(latest.deltaNjy),
     uncertainty(latest.errorNjy),
     alerts,
-    position
-      ? `RA ${degrees(position.raDeg)}, Dec ${degrees(position.decDeg)}`
-      : "Not reported",
+    position ? placeName(position) : "Not reported",
     <span className="row-links" key="links">
       <Link
         href={objectPath(objectId)}
         prefetch={false}
         aria-label={"View light curve of " + objectId}
       >
-        View light curve
+        Light curve
       </Link>
+      {position && (
+        <Link
+          href={mapPath({ query, objectId })}
+          prefetch={false}
+          aria-label={"Locate on map, object " + objectId}
+        >
+          Map
+        </Link>
+      )}
       <a
         href={sourceUrl(objectId)}
         target="_blank"
         rel="noreferrer"
         aria-label={"View on Fink, object " + objectId}
       >
-        View on Fink <ArrowUpRight size={14} />
+        Fink <ArrowUpRight size={14} />
       </a>
     </span>,
   ];
@@ -158,30 +168,21 @@ export default function DiscoveryResults({
             <Telescope />
             {range}
           </h2>
-          <div className="page">
-            <span aria-live="polite">
-              {rows.length ? start + 1 : 0}–{start + visible.length} of{" "}
-              {rows.length}
-            </span>
-            <button
-              className="icon"
-              aria-label="Previous page"
-              onClick={() => update({ page: page - 1 })}
-              disabled={!page}
-            >
-              <ChevronLeft size={18} />
-            </button>
-            <button
-              className="icon"
-              aria-label="Next page"
-              onClick={() => update({ page: page + 1 })}
-              disabled={start + size >= rows.length}
-            >
-              <ChevronRight size={18} />
-            </button>
-          </div>
+          <Pager
+            page={page}
+            size={size}
+            total={rows.length}
+            onPage={(page) => update({ page })}
+          />
         </div>
         <div className="scope">
+          <Link
+            href={mapPath({ query })}
+            prefetch={false}
+            className="action all-on-map"
+          >
+            Show all on map
+          </Link>
           <p role="status">
             <strong>{alerts}</strong> {alerts === 1 ? "alert" : "alerts"} for{" "}
             <strong>{objects.length}</strong>{" "}
@@ -252,7 +253,7 @@ export default function DiscoveryResults({
               <DiscoveryHead />
               <tbody role="rowgroup">
                 {visible.map((item) => (
-                  <Row key={item.objectId} item={item} />
+                  <Row key={item.objectId} item={item} query={query} />
                 ))}
               </tbody>
             </table>

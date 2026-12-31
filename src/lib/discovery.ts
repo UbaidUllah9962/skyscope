@@ -19,6 +19,22 @@ const readId = (value: unknown) =>
   typeof value === "string" ? parseObjectId(value) : null;
 const number = (value: unknown) => (finite(value) ? value : null);
 
+export function readPosition(row: Record<string, unknown>): Position | null {
+  const raDeg = number(row["r:ra"]),
+    decDeg = number(row["r:dec"]);
+  return raDeg !== null &&
+    decDeg !== null &&
+    raDeg >= 0 &&
+    raDeg < 360 &&
+    Math.abs(decDeg) <= 90
+    ? { raDeg, decDeg }
+    : null;
+}
+
+const degrees = (value: number) => value.toFixed(5).replace("-", "−");
+export const placeName = ({ raDeg, decDeg }: Position) =>
+  `RA ${degrees(raDeg)}, Dec ${degrees(decDeg)}`;
+
 export function normalizeAlerts(input: unknown) {
   if (!Array.isArray(input)) throw new Error("Unexpected Fink response");
   const alerts: Alert[] = [];
@@ -34,20 +50,11 @@ export function normalizeAlerts(input: unknown) {
     const sourceId = readId(row["r:diaSourceId"]);
     if (sourceId && seen.has(sourceId)) continue;
     if (sourceId) seen.add(sourceId);
-    const ra = number(row["r:ra"]),
-      dec = number(row["r:dec"]),
-      error = number(row["r:psfFluxErr"]);
+    const error = number(row["r:psfFluxErr"]);
     alerts.push({
       objectId,
       sourceId,
-      position:
-        ra !== null &&
-        dec !== null &&
-        ra >= 0 &&
-        ra < 360 &&
-        Math.abs(dec) <= 90
-          ? { raDeg: ra, decDeg: dec }
-          : null,
+      position: readPosition(row),
       mjdTai: number(row["r:midpointMjdTai"]),
       band: bands.find((b) => b === row["r:band"]) ?? null,
       deltaNjy: number(row["r:psfFlux"]),

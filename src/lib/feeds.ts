@@ -5,6 +5,7 @@ import {
   normalizeTags,
   requestBody,
 } from "./discovery";
+import { readRegion, regionBody } from "./sky";
 
 export const loadFeed = createArchive({
   path: "/tags",
@@ -19,6 +20,15 @@ export const loadFeed = createArchive({
     };
   },
   ttl: process.env.NODE_ENV === "production" ? 300000 : 0,
+  provider: fink,
+});
+export const loadRegion = createArchive({
+  path: "/conesearch",
+  body: regionBody,
+  read: readRegion,
+  ttl: process.env.NODE_ENV === "production" ? 300000 : 0,
+  // One circle can hold thousands of objects.
+  limit: 20,
   provider: fink,
 });
 // The dictionary of feeds changes rarely.
