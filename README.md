@@ -94,6 +94,9 @@ npm run typecheck
 npm run build
 ```
 
+GitHub runs these four on every push to `main` and on every pull request. See
+`.github/workflows/checks.yml`.
+
 The test suite uses mocked HTTP responses. See `src/lib/fink.test.ts` for
 synthetic edge cases and the two real readings from the build guide.
 
