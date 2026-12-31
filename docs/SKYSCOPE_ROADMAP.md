@@ -44,7 +44,7 @@ Paths in this guide are relative to the repository root. New paths, route names,
 | `/objects/[objectId]` | Light curve, A/B comparison, measurements and attribution. |
 | `/objects/[objectId]?view=images` | Inspect the selected observation or compare two epochs. |
 | `/objects/[objectId]?view=analysis` | Analyze the current filter and export results. |
-| `/about` | Explain the data, terminology, coverage, methods and attribution. |
+| `/about` | Explain the data, terminology, coverage, methods and attribution. *Built.* |
 
 **Desktop.** Put the wordmark, Discover, Sky map, About and a compact object search in one row. Use the existing 1220 px maximum width. On object pages show the ID, copy button, source link and optional map action above the tabs. Keep the chart at roughly two thirds width, comparison beside it and the table across the full row. Retain the illustrated header on the example. Give data pages a compact heading.
 

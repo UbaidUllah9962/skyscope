@@ -15,6 +15,7 @@ export default function SiteNav() {
           </Link>
           <NavLink href="/discover" label="Discover" />
           <NavLink href="/map" label="Sky map" />
+          <NavLink href="/about" label="About" />
         </div>
         <ObjectSearch />
       </nav>

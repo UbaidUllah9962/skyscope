@@ -683,6 +683,67 @@ p.scope {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.about {
+  font-size: 15px;
+  line-height: 1.65;
+}
+.about a {
+  display: inline;
+  text-decoration: underline;
+}
+.about .contents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+.about .contents a {
+  display: inline-flex;
+  min-height: 44px;
+}
+.about section {
+  max-width: 760px;
+  padding-top: 26px;
+  margin-top: 26px;
+  border-top: 1px solid var(--border);
+}
+.about section > * + * {
+  margin-top: 14px;
+}
+.about h2 {
+  scroll-margin-top: 20px;
+}
+.about ul {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 0;
+  padding-left: 20px;
+}
+.about dl {
+  margin-bottom: 0;
+}
+.about dt {
+  font-weight: 600;
+}
+.about dd {
+  margin: 2px 0 14px;
+  color: #c4cbe2;
+}
+.about table {
+  max-width: 520px;
+  white-space: normal;
+}
+.about table tr > * {
+  padding-inline: 0 16px;
+  text-align: left;
+}
+.about thead th {
+  background: none;
+}
+.about caption {
+  padding-bottom: 6px;
+  text-align: left;
+  font-weight: 600;
+}
 .wordmark {
   min-height: 44px;
   font: 630 20px/1 var(--heading);

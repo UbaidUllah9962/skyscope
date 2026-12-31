@@ -1,5 +1,6 @@
 "use client";
 import { useState, useMemo, useEffect, useRef } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   ArrowDownRight,
@@ -452,6 +453,9 @@ export default function Explorer({
           <a href={source} target="_blank" rel="noreferrer">
             Vera C. Rubin Observatory alerts via Fink <ArrowUpRight size={15} />
           </a>
+          <Link href="/about" prefetch={false}>
+            About the data
+          </Link>
           <span>Retrieved {utc(fetchedAt)}</span>
         </div>
         <p>

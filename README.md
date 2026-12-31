@@ -67,6 +67,9 @@ check flags readings far from the median. Nothing is left out unless you ask.
 downloads keep full precision. Their `selection` column says which rows were
 `selected` and which were `A` or `B`. Import ID columns as text in a spreadsheet.
 
+**About** explains the terms, what may be missing, the formulas, the credits and
+what visitors' browsers load from other sites.
+
 Day zero uses the earliest valid observation across all bands. Times are in
 MJD (TAI). Flux is the signed point-source measurement in the difference image,
 in nanojanskys. Reported uncertainties are displayed individually. A difference
