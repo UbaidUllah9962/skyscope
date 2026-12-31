@@ -1,5 +1,5 @@
 const base = "https://api.lsst.fink-portal.org/api/v1";
-const ids = ["r:diaObjectId", "r:diaSourceId"];
+const ids = ["r:diaObjectId", "r:diaSourceId", "r:diaForcedSourceId"];
 export const finite = (x: unknown): x is number =>
   typeof x === "number" && Number.isFinite(x);
 

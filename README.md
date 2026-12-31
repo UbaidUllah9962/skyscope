@@ -76,6 +76,14 @@ check flags readings far from the median. Nothing is left out unless you ask.
 downloads keep full precision. Their `selection` column says which rows were
 `selected` and which were `A` or `B`. Import ID columns as text in a spreadsheet.
 
+**Forced readings**, a switch on the chart, adds a second series as hollow dots.
+Each one measures the light at the object's fixed position, whether or not
+anything was detected in that image. They have their own table and CSV download,
+which show the alert reading of the same moment when there is one. The two can
+differ, so forced readings are never used for A and B, the statistics or the
+ranking. Values under three times their uncertainty are pointed out, and readings
+Rubin has withdrawn are left out and counted. The address keeps the switch on.
+
 **About** explains the terms, what may be missing, the formulas, the credits and
 what visitors' browsers load from other sites.
 
@@ -132,6 +140,10 @@ response may be up to 16 MB. The server keeps only the readings it compares, for
 The map uses Fink's conesearch endpoint, which returns the latest alert of each
 object in the circle. Results are reused for 5 minutes. Fink doesn't apply its own
 row limit exactly, so the server doesn't send one.
+
+Forced readings come from Fink's fp endpoint through `/api/forced/<object ID>`,
+only when a visitor turns them on. They are reused for 15 minutes. Fink has none
+from before February 17, 2026.
 
 Images come from Fink's cutouts endpoint through `/api/cutouts/<alert ID>`, which
 accepts only known image kinds, contrasts and formats. Fink sends an empty file

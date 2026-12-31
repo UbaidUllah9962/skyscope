@@ -23,6 +23,7 @@ import {
   type Pair,
 } from "@/lib/compare";
 import { toCsv, toJson } from "@/lib/export";
+import { save } from "@/lib/save";
 import FilterPanels from "./FilterPanels";
 
 type Props = {
@@ -218,15 +219,6 @@ function DayForm({
       <p role="alert">{problem}</p>
     </form>
   );
-}
-
-function save(name: string, type: string, text: string) {
-  const url = URL.createObjectURL(new Blob([text], { type }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export default function AnalysisPanel(props: Props) {

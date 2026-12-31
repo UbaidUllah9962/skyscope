@@ -19,6 +19,7 @@ export type SharedState = {
   b: string | null;
   view: View;
   range: Range;
+  forced: boolean;
 };
 type Params = { get(name: string): string | null };
 
@@ -40,13 +41,18 @@ export function parseState(params: Params): SharedState {
     b: parseObjectId(params.get("b") ?? ""),
     view: view === "images" || view === "analysis" ? view : null,
     range: view === "analysis" ? parseRange(params) : everything,
+    forced: params.get("forced") === "1",
   };
 }
 
 export function serializeState(
   band: Band,
   pair?: Pair,
-  { view = null, range = everything }: Partial<SharedState> = {},
+  {
+    view = null,
+    range = everything,
+    forced = false,
+  }: Partial<SharedState> = {},
 ) {
   const params = new URLSearchParams({ band });
   const a = pair?.A.sourceId,
@@ -60,6 +66,7 @@ export function serializeState(
     if (range.from !== null) params.set("from", String(range.from));
     if (range.to !== null) params.set("to", String(range.to));
   }
+  if (forced) params.set("forced", "1");
   return params.toString();
 }
 

@@ -137,7 +137,7 @@ Create `src/lib/analysis.ts` for pure calculations, `AnalysisPanel.tsx` for expl
 - The plotted value is signed point-source difference flux relative to a reference, measured in nanojanskys (nJy). Zero and negative fluxes are valid. Missing or nonpositive uncertainties remain unknown.
 - Keep observations in MJD (TAI). Display retrieval time separately in UTC. Use an astronomy-aware conversion if adding a calendar view. Keep day zero tied to the earliest valid observation across all filters, even when zooming.
 - Calculate in full precision. Round only for display. Keep small nonzero uncertainties legible using scientific notation when necessary. Never infer total brightness, a percentage change in total light or a physical cause from difference flux alone.
-- Report sample size, date range, excluded rows and quality information. Gaps reflect missing returned measurements. Alert sampling can favor noticeable changes. Offer forced photometry later as a separately labeled series with its own quality rules.
+- Report sample size, date range, excluded rows and quality information. Gaps reflect missing returned measurements. Alert sampling can favor noticeable changes. Offer forced photometry later as a separately labeled series with its own quality rules. *Built after PR 5: a **Forced readings** switch adds hollow dots, a separate table and a CSV download. Withdrawn and unusable rows are left out and counted, and values under three times their uncertainty are pointed out. They never feed A/B, the statistics or the ranking.*
 
 ### Calculations to ship first
 
@@ -230,7 +230,7 @@ A database, user accounts, a paid AI service and a local mirror of survey imager
 - [x] **PR 2** — Discovery feed, grouped results, filters, source links, URL restoration and failure states. *Coordinate search and **Locate on map** arrived with PR 3. The optional ranking was added after PR 5.*
 - [x] **PR 3** — Sky viewer, coordinate validation, on-demand region query, accessible list and map fallback.
 - [x] **PR 4** — Shared A/B links, image panels and FITS access. Enable overlays only after alignment checks. *No overlays. Images from different dates are not aligned.*
-- [x] **PR 5** — Statistics, worked regression, time selection and CSV/JSON exports. Ship optional period analysis separately after scientific validation. *Also includes the shared filter panels and outlier review. Period search and forced photometry are not built.*
+- [x] **PR 5** — Statistics, worked regression, time selection and CSV/JSON exports. Ship optional period analysis separately after scientific validation. *Also includes the shared filter panels and outlier review. Forced photometry was added later. Period search is not built.*
 
 Use Node.js 24 and npm 11 as documented in this repository. From the project root, run `npm ci` and `npm run dev`. Before merging each change, run the existing offline checks and production build.
 

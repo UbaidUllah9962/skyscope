@@ -65,6 +65,7 @@ test("ignores values that are not a filter or a source ID", () => {
     b: null,
     view: null,
     range: { from: null, to: null },
+    forced: false,
   });
 });
 test("keeps the open view in the URL", () => {
@@ -111,4 +112,15 @@ test("serializes a selection that can be restored", () => {
 test("shares only the filter when an observation has no source ID", () => {
   const [{ rows }] = groupPoints([point(1, "r", "401"), point(2, "r", null)]);
   expect(serializeState("r", { A: rows[0], B: rows[1] })).toBe("band=r");
+});
+
+test("the forced readings switch is kept in the link", () => {
+  const state = (query: string) => parseState(new URLSearchParams(query));
+  expect(state("forced=1").forced).toBe(true);
+  expect(state("forced=yes").forced).toBe(false);
+  expect(state("").forced).toBe(false);
+  expect(serializeState("i", undefined, { forced: true })).toBe(
+    "band=i&forced=1",
+  );
+  expect(serializeState("i", undefined, { forced: false })).toBe("band=i");
 });

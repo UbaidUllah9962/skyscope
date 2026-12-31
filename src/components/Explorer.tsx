@@ -36,7 +36,10 @@ import {
   serializeState,
   type View,
 } from "@/lib/explorer-state";
+import { forcedInBand, type ForcedRow } from "@/lib/forced";
 import AnalysisPanel from "./AnalysisPanel";
+import ForcedPanel from "./ForcedPanel";
+import { useForced } from "./useForced";
 import ImageComparison from "./ImageComparison";
 import LightCurve from "./LightCurve";
 import Measurements from "./Measurements";
@@ -225,6 +228,8 @@ function Help() {
   );
 }
 
+// One shared list, so the chart isn’t redrawn for a new empty one.
+const noForced: ForcedRow[] = [];
 type Props = {
   objectId: string;
   source: string;
@@ -251,6 +256,17 @@ export default function Explorer({
   const [range, setRange] = useState(() => parseState(search).range);
   const viewRef = useRef<HTMLDivElement>(null);
   const [bars, setBars] = useState(false);
+  const [withForced, setWithForced] = useState(() => parseState(search).forced);
+  const forced = useForced(objectId, withForced);
+  const forcedRows = useMemo(
+    () =>
+      forced.status === "ready"
+        ? forcedInBand(forced.data.readings, band, rows, points[0].mjdTai)
+        : noForced,
+    // The saved answer keeps its identity, unlike the state around it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [forced.status === "ready" && forced.data, band, rows, points],
+  );
   const [page, setPage] = useState(0);
   const [next, setNext] = useState<Slot>("A");
   const [warning, setWarning] = useState("");
@@ -263,7 +279,11 @@ export default function Explorer({
   // The URL records the selection for sharing without asking the server again.
   const written = useRef(search.toString());
   function share(band: Band, pair?: Pair) {
-    written.current = serializeState(band, pair, { view, range });
+    written.current = serializeState(band, pair, {
+      view,
+      range,
+      forced: withForced,
+    });
     window.history.replaceState(null, "", "?" + written.current);
   }
   // Change only the open section and its days, and keep the selection as it is.
@@ -274,6 +294,18 @@ export default function Explorer({
     set("view", view);
     set("from", from);
     set("to", to);
+    written.current = query.toString();
+    window.history.replaceState(
+      null,
+      "",
+      window.location.pathname + (query.size ? "?" + query : ""),
+    );
+  }
+  function toggleForced() {
+    setWithForced(!withForced);
+    const query = new URLSearchParams(window.location.search);
+    if (withForced) query.delete("forced");
+    else query.set("forced", "1");
     written.current = query.toString();
     window.history.replaceState(
       null,
@@ -318,6 +350,7 @@ export default function Explorer({
     const state = parseState(query);
     setView(state.view);
     setRange(state.range);
+    setWithForced(state.forced);
     show(resolveState(groups, state));
   }, [search, groups]);
   function pick(row: Observation, slot?: Slot) {
@@ -357,15 +390,26 @@ export default function Explorer({
               <ChartScatter />
               Brightness over time
             </h2>
-            <button
-              role="switch"
-              aria-checked={bars}
-              className="toggle"
-              onClick={() => setBars(!bars)}
-            >
-              <span />
-              Error bars
-            </button>
+            <div className="toggles">
+              <button
+                role="switch"
+                aria-checked={withForced}
+                className="toggle"
+                onClick={toggleForced}
+              >
+                <span />
+                Forced readings
+              </button>
+              <button
+                role="switch"
+                aria-checked={bars}
+                className="toggle"
+                onClick={() => setBars(!bars)}
+              >
+                <span />
+                Error bars
+              </button>
+            </div>
           </div>
           <div className="filters" role="group" aria-label="Telescope filter">
             <div>
@@ -392,12 +436,36 @@ export default function Explorer({
             pair={pair}
             pick={pick}
             bars={bars}
+            forced={forcedRows}
           />
+          <div role="status" className="forced-status">
+            {forced.status === "loading" && <p>Loading forced readings…</p>}
+            {forced.status === "ready" && (
+              <p>
+                <i className="mark" /> Alert reading{" "}
+                <i className="mark hollow" /> Forced reading,{" "}
+                {forcedRows.length} in this filter. See the{" "}
+                <a href="#forced">table below</a>.
+              </p>
+            )}
+            {forced.status === "failed" && (
+              <p>
+                We couldn’t load the forced readings. The alert readings are not
+                affected.{" "}
+                {forced.retryAt !== null &&
+                  `Try again after ${utc(new Date(forced.retryAt).toISOString())}. `}
+                <button className="retry" onClick={forced.retry}>
+                  Retry
+                </button>
+              </p>
+            )}
+          </div>
           <div className="guide">
             <Lightbulb size={19} />
             <p>
-              Each dot is one alert measurement. Above zero means more light
-              than the reference image. Below zero means less.{" "}
+              Each {withForced && "filled "}dot is one alert measurement. Above
+              zero means more light than the reference image. Below zero means
+              less.{" "}
               <strong>Tap two dots in the same filter to compare them.</strong>
             </p>
           </div>
@@ -445,6 +513,15 @@ export default function Explorer({
         rows={withinRange(rows, range)}
         total={rows.length}
       />
+      {forced.status === "ready" && (
+        <ForcedPanel
+          key={band}
+          {...{ objectId, band, groups }}
+          rows={forcedRows}
+          data={forced.data}
+          dayZero={points[0].mjdTai}
+        />
+      )}
       <footer>
         <div>
           <a href={source} target="_blank" rel="noreferrer">

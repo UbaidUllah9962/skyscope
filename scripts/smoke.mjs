@@ -46,9 +46,11 @@ try {
   assert.notEqual(await page.locator(".results").innerText(), initial);
   const button = (name) => page.getByRole("button", { name, exact: true });
   await button("Reset").click();
-  await page.getByRole("switch").click();
+  await page.getByRole("switch", { name: "Error bars" }).click();
   assert.equal(
-    await page.getByRole("switch").getAttribute("aria-checked"),
+    await page
+      .getByRole("switch", { name: "Error bars" })
+      .getAttribute("aria-checked"),
     "true",
   );
   await page.locator(".plot-inner").focus();

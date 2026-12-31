@@ -124,6 +124,14 @@ export default function About() {
             The object’s first returned measurement in any filter. Charts count
             days from there.
           </dd>
+          <dt>Forced reading</dt>
+          <dd>
+            A measurement at an object’s fixed position in an image, whether or
+            not anything was detected there. The chart can show them as hollow
+            dots. They are separate from the alert measurements and can differ
+            from them, so SkyScope keeps them out of the comparison and the
+            statistics. Fink has none from before February 17, 2026.
+          </dd>
           <dt>Filter</dt>
           <dd>
             A piece of coated glass in the telescope’s camera that lets through

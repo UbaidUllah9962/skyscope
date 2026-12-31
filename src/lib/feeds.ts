@@ -6,6 +6,7 @@ import {
   normalizeTags,
   requestBody,
 } from "./discovery";
+import { forcedBody, readForced } from "./forced";
 import { historyBody, readHistories } from "./ranking";
 import { readRegion, regionBody } from "./sky";
 
@@ -51,6 +52,14 @@ export const loadCutout = createArchive({
   ttl: process.env.NODE_ENV === "production" ? 3600000 : 0,
   limit: 200,
   maxBytes: 1_000_000,
+  provider: fink,
+});
+// Forced readings, loaded only when a visitor turns them on.
+export const loadForced = createArchive({
+  path: "/fp",
+  body: forcedBody,
+  read: readForced,
+  ttl: process.env.NODE_ENV === "production" ? 900000 : 0,
   provider: fink,
 });
 // The dictionary of feeds changes rarely.

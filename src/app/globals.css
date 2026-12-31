@@ -741,6 +741,57 @@ p.scope {
   text-align: left;
   font-weight: 600;
 }
+.toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+.forced-dot {
+  fill: var(--panel);
+  stroke: var(--dot);
+  stroke-width: 1.2;
+  opacity: 0.75;
+}
+.forced-dot path {
+  fill: none;
+  opacity: 0.6;
+}
+.forced-status p {
+  padding-top: 12px;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.forced-status a {
+  display: inline;
+  text-decoration: underline;
+}
+.forced-status .retry {
+  display: inline-flex;
+  color: var(--accent);
+  text-decoration: underline;
+}
+.mark {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 3px;
+  border: 1.5px solid #c4cbe2;
+  border-radius: 50%;
+  background: #c4cbe2;
+}
+.mark.hollow {
+  margin-left: 12px;
+  background: none;
+}
+#forced {
+  scroll-margin-top: 28px;
+}
+[aria-labelledby="forced"] tr > :last-child {
+  text-align: left;
+}
+.forced-notes p + p {
+  margin-top: 4px;
+}
 .wordmark {
   min-height: 44px;
   font: 630 20px/1 var(--heading);

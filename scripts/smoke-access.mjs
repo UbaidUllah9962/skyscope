@@ -8,6 +8,7 @@ const base = process.env.BASE_URL || "http://localhost:3000";
 const object = "/objects/313761043604045880";
 const pages = {
   "/": ".dot",
+  [object + "?forced=1"]: "#forced",
   [object + "?view=images"]: ".cutout",
   [object + "?view=analysis"]: ".lanes svg",
   "/discover?n=10": "tbody tr",

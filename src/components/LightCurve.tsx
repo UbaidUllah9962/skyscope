@@ -21,21 +21,58 @@ import {
   type Pair,
 } from "@/lib/compare";
 import { axes } from "@/lib/axes";
+import type { ForcedRow } from "@/lib/forced";
 
 type Props = {
   rows: Observation[];
   pair: Pair | null;
   pick: (row: Observation) => void;
   bars: boolean;
+  forced: ForcedRow[];
 };
-type Tip = { row: Observation; x: number; y: number };
+type Reading = Observation | ForcedRow;
+const isForced = (row: Reading): row is ForcedRow => "alert" in row;
+type Tip = { row: Reading; x: number; y: number };
 type DotProps = { cx?: number; cy?: number; index: number };
 const Highlight = createContext<{
   pair: Pair | null;
-  active: Observation | null;
+  active: Reading | null;
 } | null>(null);
 const ticks = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 6 });
 const tick = (n: number) => ticks.format(n).replace("-", "−");
+
+const errorBar = (
+  { day, deltaNjy, errorNjy }: Reading,
+  x: (value: number) => number | undefined,
+  y: (value: number) => number | undefined,
+) =>
+  errorNjy === null
+    ? undefined
+    : `M${x(day)} ${y(deltaNjy - errorNjy)}v0m-4 0h8m-4 0V${y(deltaNjy + errorNjy)}m-4 0h8`;
+
+// Hollow and drawn first, so an alert reading always stays on top.
+function ForcedMarks({ bars, rows }: { bars: boolean; rows: ForcedRow[] }) {
+  const x = useXAxisScale(),
+    y = useYAxisScale();
+  if (!x || !y) return null;
+  return (
+    <ZIndexLayer zIndex={300}>
+      <g aria-hidden="true">
+        {rows.map((row) => {
+          const cx = x(row.day),
+            cy = y(row.deltaNjy);
+          return (
+            <g key={row.id} className="forced-dot" data-forced={row.id}>
+              {bars && <path d={errorBar(row, x, y)} />}
+              <circle cx={cx} cy={cy} r={7} fill="transparent" stroke="none" />
+              <circle className="point" cx={cx} cy={cy} r={2.8} />
+            </g>
+          );
+        })}
+      </g>
+    </ZIndexLayer>
+  );
+}
 
 function Markers({ bars, rows }: { bars: boolean; rows: Observation[] }) {
   const { pair, active } = useContext(Highlight)!;
@@ -53,13 +90,10 @@ function Markers({ bars, rows }: { bars: boolean; rows: Observation[] }) {
         {bars &&
           rows.map((row) => {
             if (row.errorNjy === null) return null;
-            const cx = x(row.day),
-              lo = y(row.deltaNjy - row.errorNjy),
-              hi = y(row.deltaNjy + row.errorNjy);
             return (
               <path
                 key={row.id}
-                d={`M${cx} ${lo}v0m-4 0h8m-4 0V${hi}m-4 0h8`}
+                d={errorBar(row, x, y)}
                 stroke="var(--dot)"
                 strokeWidth="1.4"
                 fill="none"
@@ -144,13 +178,14 @@ function Dot({ cx, cy, index }: DotProps) {
 const Plot = memo(function Plot({
   rows,
   bars,
+  forced,
   compact,
   setCompact,
-}: Pick<Props, "rows" | "bars"> & {
+}: Pick<Props, "rows" | "bars" | "forced"> & {
   compact: boolean;
   setCompact: (compact: boolean) => void;
 }) {
-  const { x, y, xticks, yticks } = axes(rows, bars, compact);
+  const { x, y, xticks, yticks } = axes(rows, bars, compact, forced);
   return (
     <ResponsiveContainer
       width="100%"
@@ -201,6 +236,7 @@ const Plot = memo(function Plot({
             offset: 7,
           }}
         />
+        <ForcedMarks rows={forced} bars={bars} />
         <Scatter
           data={rows}
           shape={Dot}
@@ -212,22 +248,33 @@ const Plot = memo(function Plot({
     </ResponsiveContainer>
   );
 });
-export default function LightCurve({ pair, rows, pick, bars }: Props) {
+export default function LightCurve({ pair, rows, pick, bars, forced }: Props) {
   const [tip, setTip] = useState<Tip | null>(null);
   const [compact, setCompact] = useState(false);
   const [cursor, setCursor] = useState(rows.length - 1);
   const host = useRef<HTMLDivElement>(null);
   const current = rows[cursor];
-  function show(index: number) {
-    const circle = host.current?.querySelector<SVGCircleElement>(
-      '[data-point="' + index + '"] .point',
-    );
+  function showAt(node: Element | null | undefined, row: Reading) {
+    const circle = node?.querySelector<SVGCircleElement>(".point");
     if (!circle) return;
     setTip({
-      row: rows[index],
+      row,
       x: circle.cx.baseVal.value,
       y: circle.cy.baseVal.value,
     });
+  }
+  function show(index: number) {
+    showAt(
+      host.current?.querySelector('[data-point="' + index + '"]'),
+      rows[index],
+    );
+  }
+  // Forced readings only show their values. They can't become A or B.
+  function showForced(target: EventTarget) {
+    const node = (target as Element).closest<SVGGElement>(".forced-dot");
+    const row = node && forced[Number(node.dataset.forced)];
+    if (!row) setTip(null);
+    else if (tip?.row !== row) showAt(node, row);
   }
   function targetIndex(target: EventTarget) {
     const node = (target as Element).closest<SVGGElement>(".dot");
@@ -251,7 +298,7 @@ export default function LightCurve({ pair, rows, pick, bars }: Props) {
         onPointerMove={(event) => {
           if (event.pointerType !== "mouse") return;
           const index = targetIndex(event.target);
-          if (index === null) setTip(null);
+          if (index === null) showForced(event.target);
           else if (tip?.row !== rows[index]) show(index);
         }}
         onPointerLeave={(event) => {
@@ -260,7 +307,7 @@ export default function LightCurve({ pair, rows, pick, bars }: Props) {
         onClick={(event) => {
           const index = targetIndex(event.target);
           if (index === null) {
-            setTip(null);
+            showForced(event.target);
             return;
           }
           setCursor(index);
@@ -297,6 +344,7 @@ export default function LightCurve({ pair, rows, pick, bars }: Props) {
           <Plot
             rows={rows}
             bars={bars}
+            forced={forced}
             compact={compact}
             setCompact={setCompact}
           />
@@ -317,6 +365,7 @@ export default function LightCurve({ pair, rows, pick, bars }: Props) {
               {flux(tip.row.deltaNjy)} nJy {uncertainty(tip.row.errorNjy)}
             </span>
             <span>{time(tip.row.mjdTai)} MJD (TAI)</span>
+            {isForced(tip.row) && <span>Forced reading, not for A or B</span>}
           </div>
         )}
       </div>
