@@ -15,6 +15,7 @@ export type SharedState = {
   band: Band | null;
   a: string | null;
   b: string | null;
+  images: boolean;
 };
 type Params = { get(name: string): string | null };
 
@@ -23,10 +24,11 @@ export function parseState(params: Params): SharedState {
     band: bands.find((b) => b === params.get("band")) ?? null,
     a: parseObjectId(params.get("a") ?? ""),
     b: parseObjectId(params.get("b") ?? ""),
+    images: params.get("view") === "images",
   };
 }
 
-export function serializeState(band: Band, pair?: Pair) {
+export function serializeState(band: Band, pair?: Pair, images = false) {
   const params = new URLSearchParams({ band });
   const a = pair?.A.sourceId,
     b = pair?.B?.sourceId;
@@ -34,12 +36,13 @@ export function serializeState(band: Band, pair?: Pair) {
     params.set("a", a);
     if (b) params.set("b", b);
   }
+  if (images) params.set("view", "images");
   return params.toString();
 }
 
 export function resolveState(
   groups: ReturnType<typeof groupPoints>,
-  { band, a, b }: SharedState,
+  { band, a, b }: Omit<SharedState, "images">,
 ): { band: Band; pair: Pair | null; problem: string | null } {
   const group = groups.find((g) => g.band === band);
   if (band && !group)

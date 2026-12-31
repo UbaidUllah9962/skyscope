@@ -386,6 +386,147 @@ p.scope {
     min-height: 44px;
   }
 }
+.inspect {
+  margin-top: 18px;
+}
+.images {
+  margin-bottom: var(--gap);
+  padding: 22px var(--pad);
+  scroll-margin-top: 16px;
+}
+.image-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin: 16px 0 20px;
+}
+.image-tools label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.image-tools select {
+  min-height: 44px;
+  padding: 0 11px;
+  border: 1px solid #59627f;
+  border-radius: 10px;
+  background: #171d32;
+  color: var(--fg);
+  font: inherit;
+  font-size: 16px;
+}
+.choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.choice button {
+  min-height: 44px;
+  padding: 0 15px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.choice button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: #b89aff2b;
+}
+.cutouts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
+}
+.cutouts.two {
+  grid-template-columns: repeat(2, minmax(0, 420px));
+  justify-content: center;
+}
+.cutout {
+  display: grid;
+  grid-template-rows: auto auto auto 1fr auto;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+}
+.cutout figcaption p,
+.cutout dt {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.cutout-frame {
+  aspect-ratio: 1;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #05070f;
+}
+.cutout-frame > div {
+  display: grid;
+  place-items: center;
+}
+.cutout-frame img {
+  display: block;
+  image-rendering: pixelated;
+}
+.cutout-message {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: 20px;
+  color: var(--muted);
+  text-align: center;
+}
+.cutout-zoom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cutout-zoom .icon {
+  min-width: 44px;
+  min-height: 44px;
+}
+.cutout dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  gap: 5px 14px;
+  margin: 0;
+}
+.cutout dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.cutout > a {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.image-notes {
+  display: flex;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  color: #c4cbe2;
+  font-size: 14px;
+}
+.image-notes > svg {
+  flex: none;
+}
+.image-notes p + p {
+  margin-top: 8px;
+}
+@media (max-width: 700px) {
+  .cutouts,
+  .cutouts.two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .wordmark {
   min-height: 44px;
   font: 630 20px/1 var(--heading);

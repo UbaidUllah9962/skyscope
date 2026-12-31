@@ -57,7 +57,7 @@ Paths in this guide are relative to the repository root. New paths, route names,
 - [x] Add `src/components/SiteNav.tsx`, `ObjectSearch.tsx` and `ObjectPage.tsx`. Reuse the server component from both page routes. Only expose destinations when they work.
 - [x] Create `src/app/objects/[objectId]/page.tsx`. Await the route parameters, validate the entire trimmed ID as decimal digits within the supported provider range and keep it as a string. Reject malformed input before any request.
 - [x] Replace the fixed source URL with a function of the validated ID. Keep `loadExample()` as a small wrapper around `loadObject(exampleId)`. Reset client state on object changes using the object ID as the React key.
-- [ ] Add `src/lib/explorer-state.ts` to parse and serialize `view`, `band`, `a` and `b`. Use source IDs for A and B. Resolve selections against the returned rows for the same object and band. Keep tab switches local to the loaded dataset. *`band`, `a` and `b` are done. Add `view` with the first extra tab.*
+- [x] Add `src/lib/explorer-state.ts` to parse and serialize `view`, `band`, `a` and `b`. Use source IDs for A and B. Resolve selections against the returned rows for the same object and band. Keep tab switches local to the loaded dataset. *`view=images` arrived with PR 4.*
 - [x] If a shared selection has expired, explain which observation is unavailable and offer **Use latest pair**. Never silently show another pair as the requested one. Before stable IDs are available, share only the object and filter.
 - [x] On filter change, reset to the latest pair for that band, clear the old selection parameters and return to page one. Preserve the global day-zero origin. Avoid server requests for chart clicks, error bars and pagination.
 
@@ -116,13 +116,13 @@ A template can combine exposures. Do not call it “yesterday” or substitute i
 
 ### Implementation sequence
 
-- [ ] Request `r:diaSourceId` with each measurement. Use this identifier for images. The current numeric `Observation.id` is an array position that can change on refresh. The object ID identifies the history as a whole.
-- [ ] Add **Inspect images** beside the comparison. Open the selected mode with only the visible PNG panels requested. Use separate loading, unavailable, retry and success states for each panel. If an ID is missing, keep the measurement and explain the limitation.
-- [ ] Show object ID, alert ID, filter, MJD (TAI), image kind and display stretch. Use descriptive alt text and adjacent captions. Preserve aspect ratio. On small screens stack panels or use an A/B toggle with persistent labels.
-- [ ] Offer independent zoom and reset. For linked zoom, swipe slider or blink comparison, verify a common coordinate grid, orientation, pixel scale and footprint from metadata or a validated registration step. Otherwise show side by side with “Alignment unverified”. Equal pixel dimensions alone cannot establish alignment.
-- [ ] For registered views, provide a keyboard-operated slider and manual A/B switch. Make blinking opt-in, slow and stoppable. Disable automatic blinking for reduced motion and pause when the tab is hidden.
-- [ ] Offer original FITS downloads where permitted. Include the image kind and source ID in the filename. Keep image, mask, variance and header information intact. Keep PNG previews for visual inspection. Do not subtract contrast-stretched PNGs or derive photometry from screen brightness.
-- [ ] On any selection change, clear previous captions and pixels together. Abort stale loads. Key the cache by source ID, image kind, format and stretch. Limit simultaneous requests and avoid preloading images for all rows.
+- [x] Request `r:diaSourceId` with each measurement. Use this identifier for images. The current numeric `Observation.id` is an array position that can change on refresh. The object ID identifies the history as a whole.
+- [x] Add **Inspect images** beside the comparison. Open the selected mode with only the visible PNG panels requested. Use separate loading, unavailable, retry and success states for each panel. If an ID is missing, keep the measurement and explain the limitation.
+- [x] Show object ID, alert ID, filter, MJD (TAI), image kind and display stretch. Use descriptive alt text and adjacent captions. Preserve aspect ratio. On small screens stack panels or use an A/B toggle with persistent labels.
+- [x] Offer independent zoom and reset. For linked zoom, swipe slider or blink comparison, verify a common coordinate grid, orientation, pixel scale and footprint from metadata or a validated registration step. Otherwise show side by side with “Alignment unverified”. Equal pixel dimensions alone cannot establish alignment. *Shown side by side as unverified. Zoom is independent.*
+- [ ] For registered views, provide a keyboard-operated slider and manual A/B switch. Make blinking opt-in, slow and stoppable. Disable automatic blinking for reduced motion and pause when the tab is hidden. *Not built. Rotation differed on every date sampled, so views would first need resampling onto a common grid.*
+- [x] Offer original FITS downloads where permitted. Include the image kind and source ID in the filename. Keep image, mask, variance and header information intact. Keep PNG previews for visual inspection. Do not subtract contrast-stretched PNGs or derive photometry from screen brightness.
+- [x] On any selection change, clear previous captions and pixels together. Abort stale loads. Key the cache by source ID, image kind, format and stretch. Limit simultaneous requests and avoid preloading images for all rows.
 
 **Later research mode.** For quantitative pixel comparison, check coordinate metadata, reproject to a common grid, verify alignment on field sources, match point-spread functions and photometric scales, account for backgrounds and masks, and propagate uncertainties including resampling effects. Record the method and residual checks. If these inputs are missing, keep the comparison visual only.
 
@@ -229,7 +229,7 @@ A database, user accounts, a paid AI service and a local mirror of survey imager
 - [x] **PR 1** — Parameterized loader, lossless IDs, cache isolation, navigation, object search and dynamic page. Preserve the root example.
 - [x] **PR 2** — Discovery feed, grouped results, filters, source links, URL restoration and failure states. *Coordinate search and **Locate on map** arrived with PR 3. The optional ranking is not built.*
 - [x] **PR 3** — Sky viewer, coordinate validation, on-demand region query, accessible list and map fallback.
-- [ ] **PR 4** — Shared A/B links, image panels and FITS access. Enable overlays only after alignment checks.
+- [x] **PR 4** — Shared A/B links, image panels and FITS access. Enable overlays only after alignment checks. *No overlays. Images from different dates are not aligned.*
 - [ ] **PR 5** — Statistics, worked regression, time selection and CSV/JSON exports. Ship optional period analysis separately after scientific validation.
 
 Use Node.js 24 and npm 11 as documented in this repository. From the project root, run `npm ci` and `npm run dev`. Before merging each change, run the existing offline checks and production build.

@@ -6,6 +6,7 @@ import {
   ArrowUpRight,
   ArrowLeftRight,
   ChartScatter,
+  Images,
   Info,
   Lightbulb,
   RotateCcw,
@@ -27,6 +28,7 @@ import {
   type Pair,
 } from "@/lib/compare";
 import { parseState, resolveState, serializeState } from "@/lib/explorer-state";
+import ImageComparison from "./ImageComparison";
 import LightCurve from "./LightCurve";
 import Measurements from "./Measurements";
 import StaleNotice, { utc } from "./StaleNotice";
@@ -47,7 +49,17 @@ function Reading({ slot, row }: { slot: Slot; row: Observation }) {
   );
 }
 
-function Summary({ pair, reset }: { pair: Pair; reset: () => void }) {
+function Summary({
+  pair,
+  reset,
+  images,
+  onImages,
+}: {
+  pair: Pair;
+  reset: () => void;
+  images: boolean;
+  onImages: () => void;
+}) {
   const { A, B } = pair;
   const result = B && compare(A, B);
   const direction = result && result.change < 0 ? "lower" : "higher";
@@ -122,6 +134,15 @@ function Summary({ pair, reset }: { pair: Pair; reset: () => void }) {
           </p>
         )}
       </div>
+      <button
+        className="action inspect"
+        aria-expanded={images}
+        aria-controls={images ? "images" : undefined}
+        onClick={onImages}
+      >
+        <Images size={17} />
+        Inspect images
+      </button>
     </section>
   );
 }
@@ -185,6 +206,7 @@ function Help() {
 }
 
 type Props = {
+  objectId: string;
   source: string;
   points: Point[];
   skipped: number;
@@ -192,6 +214,7 @@ type Props = {
   stale?: boolean;
 };
 export default function Explorer({
+  objectId,
   points,
   source,
   skipped,
@@ -204,6 +227,8 @@ export default function Explorer({
     resolveState(groups, parseState(search)),
   );
   const rows = groups.find((g) => g.band === band)!.rows;
+  const [images, setImages] = useState(() => parseState(search).images);
+  const imagesRef = useRef<HTMLDivElement>(null);
   const [bars, setBars] = useState(false);
   const [page, setPage] = useState(0);
   const [next, setNext] = useState<Slot>("A");
@@ -217,8 +242,25 @@ export default function Explorer({
   // The URL records the selection for sharing without asking the server again.
   const written = useRef(search.toString());
   function share(band: Band, pair?: Pair) {
-    written.current = serializeState(band, pair);
+    written.current = serializeState(band, pair, images);
     window.history.replaceState(null, "", "?" + written.current);
+  }
+  function openImages(open: boolean) {
+    setImages(open);
+    const query = new URLSearchParams(window.location.search);
+    if (open) query.set("view", "images");
+    else query.delete("view");
+    written.current = query.toString();
+    window.history.replaceState(
+      null,
+      "",
+      window.location.pathname + (query.size ? "?" + query : ""),
+    );
+    // Wait until the section is there, or gone.
+    requestAnimationFrame(() => {
+      if (open) imagesRef.current?.scrollIntoView({ block: "start" });
+      else document.querySelector<HTMLElement>(".inspect")?.focus();
+    });
   }
   function show(view: ReturnType<typeof resolveState>) {
     setView(view);
@@ -236,7 +278,9 @@ export default function Explorer({
     const query = new URLSearchParams(window.location.search);
     if (query.toString() === written.current) return;
     written.current = query.toString();
-    show(resolveState(groups, parseState(query)));
+    const state = parseState(query);
+    setImages(state.images);
+    show(resolveState(groups, state));
   }, [search, groups]);
   function pick(row: Observation, slot?: Slot) {
     if (rows.length < 2) return;
@@ -324,7 +368,12 @@ export default function Explorer({
           </div>
         </section>
         {pair ? (
-          <Summary pair={pair} reset={() => reset(band, rows)} />
+          <Summary
+            pair={pair}
+            reset={() => reset(band, rows)}
+            images={images}
+            onImages={() => openImages(!images)}
+          />
         ) : (
           <MissingPair
             problem={problem}
@@ -336,6 +385,16 @@ export default function Explorer({
       <div role="alert" className="warning">
         {warning}
       </div>
+      {images && pair && (
+        <div ref={imagesRef}>
+          <ImageComparison
+            pair={pair}
+            band={band}
+            objectId={objectId}
+            onClose={() => openImages(false)}
+          />
+        </div>
+      )}
       <Measurements {...{ rows, pair, pick, page, setPage }} />
       <footer>
         <div>

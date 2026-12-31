@@ -23,7 +23,8 @@ type Entry<T> = {
 };
 type Options<T, Q> = {
   path: string;
-  read: (text: string, query: Q) => T;
+  // Images need the raw bytes. Everything else reads the text.
+  read: (text: string, query: Q, bytes: Uint8Array<ArrayBuffer>) => T;
   body?: (query: Q) => Record<string, string>;
   ttl?: number;
   limit?: number;
@@ -39,22 +40,28 @@ function retryTime(value: string | null, now: number) {
   return Number.isSafeInteger(when) && when > now ? when : now + 60000;
 }
 
-async function readText(response: Response, maxBytes: number) {
+async function readBytes(response: Response, maxBytes: number) {
   const reader = response.body?.getReader();
-  if (!reader) return "";
-  const decoder = new TextDecoder();
-  let text = "",
-    size = 0;
+  if (!reader) return new Uint8Array();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
   for (;;) {
     const { done, value } = await reader.read();
-    if (done) return text + decoder.decode();
+    if (done) break;
     size += value.byteLength;
     if (size > maxBytes) {
       await reader.cancel();
       throw new Error("Fink response is too large");
     }
-    text += decoder.decode(value, { stream: true });
+    chunks.push(value);
   }
+  const bytes = new Uint8Array(size);
+  let start = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, start);
+    start += chunk.byteLength;
+  }
+  return bytes;
 }
 
 // A bounded, per-process cache for one Fink endpoint, keyed by request. Share
@@ -123,8 +130,9 @@ export function createArchive<T extends object, Q = void>({
       return fail(entry, "unavailable");
     }
     try {
+      const bytes = await readBytes(response, maxBytes);
       entry.cached = {
-        ...read(await readText(response, maxBytes), query),
+        ...read(new TextDecoder().decode(bytes), query, bytes),
         fetchedAt: new Date().toISOString(),
       };
       return entry.cached;

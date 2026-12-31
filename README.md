@@ -53,6 +53,12 @@ arrow keys, Home or End. Press Enter or Space to select. Escape dismisses the
 tooltip. All rows are also reachable through the table, including coincident
 measurements. Reset restores the newest pair in the current filter.
 
+**Inspect images** opens the small telescope images behind A and B. Compare the
+two dates, or see one alert's science, template and difference images. Each date
+has its own rotation, so the panels are not aligned and there is no overlay or
+slider. Contrast is set per image, so use the measurements or the original FITS
+files, not screen brightness, to compare light.
+
 Day zero uses the earliest valid observation across all bands. Times are in
 MJD (TAI). Flux is the signed point-source measurement in the difference image,
 in nanojanskys. Reported uncertainties are displayed individually. A difference
@@ -100,6 +106,11 @@ sample, not a count of discoveries.
 The map uses Fink's conesearch endpoint, which returns the latest alert of each
 object in the circle. Results are reused for 5 minutes. Fink doesn't apply its own
 row limit exactly, so the server doesn't send one.
+
+Images come from Fink's cutouts endpoint through `/api/cutouts/<alert ID>`, which
+accepts only known image kinds, contrasts and formats. Fink sends an empty file
+when it has no image, and the server turns that into a 404. Images are reused for
+an hour on the server and a day in the browser.
 
 The map viewer is [Aladin Lite](https://aladin.cds.unistra.fr/) 3.9.5 by CDS, under
 the LGPL-3.0-or-later license. It loads only on the map page, and its usage

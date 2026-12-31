@@ -63,7 +63,14 @@ test("ignores values that are not a filter or a source ID", () => {
     band: null,
     a: null,
     b: null,
+    images: false,
   });
+});
+test("keeps the image view in the URL only while it is open", () => {
+  expect(parseState(new URLSearchParams("view=images")).images).toBe(true);
+  expect(parseState(new URLSearchParams("view=other")).images).toBe(false);
+  expect(serializeState("g", undefined, true)).toBe("band=g&view=images");
+  expect(serializeState("g", undefined, false)).toBe("band=g");
 });
 test("restores the only observation in a filter", () => {
   const single = groupPoints([point(1, "z", "301")]);

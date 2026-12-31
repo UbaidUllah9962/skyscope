@@ -1,4 +1,5 @@
 import { createArchive, fink, parseRows } from "./archive";
+import { cutoutBody, readCutout, type Cutout } from "./cutouts";
 import {
   groupAlerts,
   normalizeAlerts,
@@ -29,6 +30,15 @@ export const loadRegion = createArchive({
   ttl: process.env.NODE_ENV === "production" ? 300000 : 0,
   // One circle can hold thousands of objects.
   limit: 20,
+  provider: fink,
+});
+export const loadCutout = createArchive({
+  path: "/cutouts",
+  body: cutoutBody,
+  read: (_text, query: Cutout, bytes) => readCutout(bytes, query),
+  ttl: process.env.NODE_ENV === "production" ? 3600000 : 0,
+  limit: 200,
+  maxBytes: 1_000_000,
   provider: fink,
 });
 // The dictionary of feeds changes rarely.
